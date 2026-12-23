@@ -7,6 +7,7 @@ import type {
   Product,
 } from "./schema";
 import { matchingPlans } from "./match";
+import { canonicalizeModelName, modelSearchTerms } from "./models";
 
 export type EvidenceRow = {
   id: string;
@@ -22,6 +23,7 @@ export type EvidenceRow = {
   conditions?: string;
   matchesPlans: number;
   searchText: string;
+  aliases: string[];
 };
 
 export function capabilityLabel(
@@ -34,7 +36,8 @@ export function capabilityLabel(
     return feature?.name ?? record.feature ?? "feature";
   }
   const model = record.model ? models.get(record.model) : undefined;
-  return model?.display_name ?? record.model ?? "—";
+  const raw = model?.display_name ?? record.model;
+  return raw ? canonicalizeModelName(raw) : "—";
 }
 
 export function productLabel(
@@ -97,12 +100,20 @@ export function buildEvidenceRows(
     .map((record) => {
       const model = record.model ? lookups.models.get(record.model) : undefined;
       const modelLabel = capabilityLabel(record, lookups.models, lookups.features);
-      const searchParts = [
-        modelLabel,
-        record.model ?? "",
-        model?.id ?? "",
-        ...(model?.aliases ?? []),
-      ];
+      const aliases = model
+        ? [
+            ...new Set(
+              [...lookups.models.values()]
+                .filter(
+                  (item) =>
+                    canonicalizeModelName(item.display_name) === modelLabel,
+                )
+                .flatMap((item) => modelSearchTerms(item))
+                .filter((term) => term !== modelLabel),
+            ),
+          ]
+        : [];
+      const searchParts = [modelLabel, record.model ?? "", ...aliases];
       return {
         id: record.id,
         model: modelLabel,
@@ -117,6 +128,7 @@ export function buildEvidenceRows(
         conditions: record.conditions,
         matchesPlans: matchingPlans(record, lookups.planVersions).length,
         searchText: searchParts.join(" ").toLowerCase(),
+        aliases,
       };
     })
     .sort((left, right) => {

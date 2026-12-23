@@ -34,5 +34,10 @@ describe("evidence display", () => {
     expect(sample?.sourceRecordId || sample?.sourceUrl).toBeTruthy();
     expect(sample?.checkedOn).toBeTruthy();
     expect(sample?.matchesPlans).toBe(0);
+    expect(rows.every((row) => row.model === row.model.toLowerCase())).toBe(
+      true,
+    );
+    expect(rows.some((row) => row.model === "claude-sonnet-5.5")).toBe(true);
+    expect(rows.some((row) => row.model === "claude-sonnet-5-5")).toBe(false);
   });
 });

@@ -3,6 +3,7 @@ import { loadSiteCatalog } from "../lib/dataset";
 import { buildEvidenceRows } from "../lib/display";
 import { uniqueSorted } from "../lib/lookup";
 import { matchingPlans } from "../lib/match";
+import { aliasesForCanonical, uniqueCanonicalNames } from "../lib/models";
 import "../styles/global.css";
 
 const catalog = loadSiteCatalog();
@@ -26,6 +27,8 @@ const rows = buildEvidenceRows(catalog.evidence, {
 const productOptions = uniqueSorted(rows.map((row) => row.product));
 const resultOptions = uniqueSorted(rows.map((row) => row.result));
 const entryOptions = uniqueSorted(rows.map((row) => row.entry));
+const modelOptions = uniqueCanonicalNames(catalog.models);
+const modelAliases = aliasesForCanonical(catalog.models);
 const unknownScope = catalog.evidence.filter(
   (item) => !item.plan_version && (item.tier_scope ?? "unknown") === "unknown",
 );
@@ -51,7 +54,7 @@ const isTestData = catalog.fixture;
           unknown tier, source, and checked date.
         </p>
         <p class="counts">
-          {catalog.products.length} products · {catalog.models.length} models · {
+          {catalog.products.length} products · {modelOptions.length} models · {
             catalog.planVersions.length
           } plan versions · {catalog.evidence.length} evidence records
         </p>
@@ -69,16 +72,34 @@ const isTestData = catalog.fixture;
       <section class="lookup-panel" aria-labelledby="lookup-heading">
         <h2 id="lookup-heading">Find evidence</h2>
         <form id="lookup-form" class="lookup-form">
-          <label>
-            Search model
-            <input
-              id="filter-query"
-              name="q"
-              type="search"
-              autocomplete="off"
-              placeholder="k3.1-pro"
-            />
-          </label>
+          <div class="combo-field">
+            <label for="filter-query">Model</label>
+            <div class="combo">
+              <input
+                id="filter-query"
+                name="q"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="true"
+                aria-controls="model-list"
+                autocomplete="off"
+                placeholder="claude-sonnet-5.5"
+              />
+              <ul id="model-list" class="combo-list" role="listbox">
+                {modelOptions.map((name) => (
+                  <li
+                    role="option"
+                    tabindex="-1"
+                    data-name={name}
+                    data-aliases={(modelAliases.get(name) ?? []).join("\n")}
+                  >
+                    {name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
           <label>
             Product
             <select id="filter-product" name="product">
@@ -142,6 +163,7 @@ const isTestData = catalog.fixture;
                     {rows.map((row) => (
                       <tr
                         data-model={row.model}
+                        data-aliases={row.aliases.join("\n")}
                         data-product={row.product}
                         data-result={row.result}
                         data-entry={row.entry}
@@ -215,7 +237,12 @@ const isTestData = catalog.fixture;
       </details>
     </main>
     <script>
-      import { rowMatches, type LookupFilters } from "../lib/lookup";
+      import {
+        resolveSelectedModel,
+        rowMatches,
+        type LookupFilters,
+      } from "../lib/lookup";
+      import { nameMatchesQuery } from "../lib/models";
 
       const form = document.querySelector<HTMLFormElement>("#lookup-form");
       const queryInput = document.querySelector<HTMLInputElement>("#filter-query");
@@ -227,13 +254,26 @@ const isTestData = catalog.fixture;
         document.querySelector<HTMLSelectElement>("#filter-entry");
       const status = document.querySelector<HTMLElement>("#lookup-status");
       const empty = document.querySelector<HTMLElement>("#lookup-empty");
+      const list = document.querySelector<HTMLElement>("#model-list");
+      const options = [
+        ...document.querySelectorAll<HTMLLIElement>("#model-list [role='option']"),
+      ];
       const rows = [
         ...document.querySelectorAll<HTMLTableRowElement>("#evidence-body tr"),
       ];
+      const nameIndex = options.map((option) => ({
+        canonical: option.dataset.name ?? "",
+        aliases: (option.dataset.aliases ?? "")
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      }));
 
       function currentFilters(): LookupFilters {
+        const query = queryInput?.value ?? "";
         return {
-          query: queryInput?.value ?? "",
+          query,
+          model: resolveSelectedModel(query, nameIndex),
           product: productSelect?.value ?? "",
           result: resultSelect?.value ?? "",
           entry: entrySelect?.value ?? "",
@@ -259,13 +299,36 @@ const isTestData = catalog.fixture;
         if (entrySelect) entrySelect.value = params.get("entry") ?? "";
       }
 
+      function filterModelList(query: string, selected: string): void {
+        for (const option of options) {
+          const aliases = (option.dataset.aliases ?? "")
+            .split("\n")
+            .map((item) => item.trim())
+            .filter(Boolean);
+          const name = option.dataset.name ?? "";
+          const visible = selected
+            ? name === selected
+            : nameMatchesQuery(name, aliases, query);
+          option.hidden = !visible;
+          option.setAttribute(
+            "aria-selected",
+            selected && name === selected ? "true" : "false",
+          );
+        }
+        if (list) {
+          list.hidden = options.every((option) => option.hidden);
+        }
+      }
+
       function applyFilters(updateUrl: boolean): void {
         const filters = currentFilters();
+        filterModelList(filters.query, filters.model);
         let visible = 0;
         for (const row of rows) {
           const matches = rowMatches(
             {
               model: row.dataset.model ?? "",
+              aliases: row.dataset.aliases ?? "",
               product: row.dataset.product ?? "",
               result: row.dataset.result ?? "",
               entry: row.dataset.entry ?? "",
@@ -291,6 +354,23 @@ const isTestData = catalog.fixture;
       form?.addEventListener("change", () => applyFilters(true));
       form?.addEventListener("reset", () => {
         window.setTimeout(() => applyFilters(true), 0);
+      });
+      list?.addEventListener("click", (event) => {
+        const option = (event.target as HTMLElement | null)?.closest<HTMLLIElement>(
+          "[role='option']",
+        );
+        if (!option || !queryInput) return;
+        queryInput.value = option.dataset.name ?? "";
+        applyFilters(true);
+        queryInput.focus();
+      });
+      queryInput?.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter") return;
+        const selected = resolveSelectedModel(queryInput.value, nameIndex);
+        if (!selected) return;
+        event.preventDefault();
+        queryInput.value = selected;
+        applyFilters(true);
       });
     </script>
   </body>
