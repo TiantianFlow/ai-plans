@@ -19,7 +19,7 @@ describe("validation", () => {
     );
   });
 
-  it("accepts committed production data", () => {
+  it("accepts production data", () => {
     const catalog = loadAndValidate(path.join(repoRoot(), "data/public-data.json"));
     expect(catalog.fixture).toBe(false);
     expect(catalog.evidence.length).toBeGreaterThan(0);
