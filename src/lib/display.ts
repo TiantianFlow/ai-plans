@@ -21,6 +21,7 @@ export type EvidenceRow = {
   checkedOn: string;
   conditions?: string;
   matchesPlans: number;
+  searchText: string;
 };
 
 export function capabilityLabel(
@@ -93,20 +94,31 @@ export function buildEvidenceRows(
   },
 ): EvidenceRow[] {
   return [...evidence]
-    .map((record) => ({
-      id: record.id,
-      model: capabilityLabel(record, lookups.models, lookups.features),
-      product: productLabel(record, lookups.products),
-      plan: planLabel(record, lookups.plans),
-      tier: tierLabel(record, lookups.plans),
-      entry: entryLabel(record, lookups.channels),
-      result: record.result,
-      sourceUrl: record.source_url,
-      sourceRecordId: record.source_record_id,
-      checkedOn: record.checked_on,
-      conditions: record.conditions,
-      matchesPlans: matchingPlans(record, lookups.planVersions).length,
-    }))
+    .map((record) => {
+      const model = record.model ? lookups.models.get(record.model) : undefined;
+      const modelLabel = capabilityLabel(record, lookups.models, lookups.features);
+      const searchParts = [
+        modelLabel,
+        record.model ?? "",
+        model?.id ?? "",
+        ...(model?.aliases ?? []),
+      ];
+      return {
+        id: record.id,
+        model: modelLabel,
+        product: productLabel(record, lookups.products),
+        plan: planLabel(record, lookups.plans),
+        tier: tierLabel(record, lookups.plans),
+        entry: entryLabel(record, lookups.channels),
+        result: record.result,
+        sourceUrl: record.source_url,
+        sourceRecordId: record.source_record_id,
+        checkedOn: record.checked_on,
+        conditions: record.conditions,
+        matchesPlans: matchingPlans(record, lookups.planVersions).length,
+        searchText: searchParts.join(" ").toLowerCase(),
+      };
+    })
     .sort((left, right) => {
       const byProduct = left.product.localeCompare(right.product);
       if (byProduct !== 0) return byProduct;
