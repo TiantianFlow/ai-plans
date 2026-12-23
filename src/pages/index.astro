@@ -143,13 +143,13 @@ const isTestData = catalog.fixture;
                 <tbody>
                   {rows.map((row) => (
                     <tr>
-                      <td>{row.model}</td>
-                      <td>{row.product}</td>
-                      <td>{row.plan}</td>
-                      <td>{row.tier}</td>
-                      <td>{row.entry}</td>
-                      <td>{row.result}</td>
-                      <td>
+                      <td data-label="Model">{row.model}</td>
+                      <td data-label="Product">{row.product}</td>
+                      <td data-label="Plan">{row.plan}</td>
+                      <td data-label="Tier">{row.tier}</td>
+                      <td data-label="Entry">{row.entry}</td>
+                      <td data-label="Result">{row.result}</td>
+                      <td data-label="Source">
                         {row.sourceUrl ? (
                           <a href={row.sourceUrl}>{row.sourceUrl}</a>
                         ) : row.sourceRecordId ? (
@@ -158,7 +158,7 @@ const isTestData = catalog.fixture;
                           "none"
                         )}
                       </td>
-                      <td>
+                      <td data-label="Checked">
                         <time datetime={row.checkedOn}>{row.checkedOn}</time>
                       </td>
                     </tr>
