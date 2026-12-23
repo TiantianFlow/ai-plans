@@ -46,9 +46,13 @@ h3 {
 
 .lookup-form {
   display: grid;
-  grid-template-columns: minmax(12rem, 1.4fr) repeat(3, minmax(9rem, 1fr)) auto;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0.75rem;
   align-items: end;
+}
+
+.lookup-form button {
+  min-height: 2.5rem;
 }
 
 .lookup-form label {
@@ -60,6 +64,9 @@ h3 {
 .lookup-form input,
 .lookup-form select,
 .lookup-form button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   font: inherit;
   padding: 0.5rem 0.6rem;
   border: 1px solid #b7ad9c;
@@ -70,6 +77,7 @@ h3 {
 .lookup-form button {
   cursor: pointer;
   background: #efe2c4;
+  width: 100%;
 }
 
 .lookup-status {
@@ -132,12 +140,6 @@ td {
 
 a {
   color: #0f4c81;
-}
-
-@media (max-width: 64rem) {
-  .lookup-form {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 @media (max-width: 48rem) {
