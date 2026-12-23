@@ -45,7 +45,7 @@ Evidence plan targeting is one of:
 
 Evidence `checked_on` is `YYYY-MM-DD` or an RFC 3339 timestamp with a timezone. A confirmed result is any result other than `untested`, `unconfirmed`, and `unknown`. Confirmed records need `source_url` or `source_record_id`.
 
-Production data lives in `data/public-data.json`. That file is the published export copied from `ai-plans-index`. The default validate, build, and preview all read this committed file. The page lists model, product or plan, tier or unknown, entry, result, source, and checked date. Quota, equivalent tokens, and API price stay off the page.
+Production data lives in `data/public-data.json`. That file is the published export copied from `ai-plans-index`. The default validate, build, and preview all read this committed file. The page lists model, product or plan, tier or unknown, entry, result, source, and checked date. Search by model, and filter by product, result, and entry. Quota, equivalent tokens, and API price stay off the page.
 
 Test fixtures live in `fixtures/`. They are **test data**, not production records. Build the demo fixture with:
 
@@ -108,7 +108,7 @@ This validates the committed production dataset, then writes static HTML to `dis
 npm run preview
 ```
 
-Then open the printed local URL. Preview serves the last build.
+Then open the printed local URL. Preview serves the last build. Use the search box and filters on the page to look up a model. Filter choices are kept in the page URL.
 
 For a GitHub Pages project subpath, set `BASE_PATH` before build, for example `BASE_PATH=/ai-plans/`.
 

@@ -1,9 +1,9 @@
 :root {
   color-scheme: light;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   line-height: 1.5;
   color: #1c1915;
-  background: #f6f1e8;
+  background: #f4efe6;
 }
 
 body {
@@ -13,20 +13,67 @@ body {
 main {
   max-width: 78rem;
   margin: 0 auto;
-  padding: 2rem 1.25rem 4rem;
+  padding: 1.5rem 1.25rem 4rem;
 }
 
 h1,
 h2,
 h3 {
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
   font-weight: 600;
   line-height: 1.2;
+}
+
+.page-header p,
+.counts,
+.scope-note,
+.lookup-status {
+  margin: 0.4rem 0;
 }
 
 .banner {
   padding: 0.85rem 1rem;
   background: #efe2c4;
   border: 1px solid #c4b48a;
+}
+
+.lookup-panel {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem;
+  background: #fffdf8;
+  border: 1px solid #d9d0c1;
+}
+
+.lookup-form {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.4fr) repeat(3, minmax(9rem, 1fr)) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.lookup-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.lookup-form input,
+.lookup-form select,
+.lookup-form button {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #b7ad9c;
+  background: #fff;
+  color: inherit;
+}
+
+.lookup-form button {
+  cursor: pointer;
+  background: #efe2c4;
+}
+
+.lookup-status {
+  font-weight: 600;
 }
 
 .table-wrap {
@@ -52,17 +99,54 @@ td {
   font-size: 0.95rem;
 }
 
+.evidence-table tbody tr:nth-child(even) {
+  background: #faf6ee;
+}
+
+.evidence-table tr[hidden] {
+  display: none;
+}
+
 .evidence-table td:nth-child(7) {
   word-break: break-all;
+}
+
+.result-label {
+  font-weight: 600;
+}
+
+.lookup-empty {
+  padding: 0.85rem 1rem;
+  background: #fffdf8;
+  border: 1px solid #d9d0c1;
+}
+
+.catalog {
+  margin-top: 2rem;
+}
+
+.catalog summary {
+  cursor: pointer;
+  font-weight: 600;
 }
 
 a {
   color: #0f4c81;
 }
 
+@media (max-width: 64rem) {
+  .lookup-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (max-width: 48rem) {
   main {
     padding: 1.25rem 0.75rem 3rem;
+  }
+
+  .lookup-form {
+    grid-template-columns: 1fr;
   }
 
   .evidence-table,
@@ -85,6 +169,14 @@ a {
   .evidence-table tr {
     margin: 0 0 0.85rem;
     border: 1px solid #d9d0c1;
+    background: #fffdf8;
+  }
+
+  .evidence-table tr[hidden] {
+    display: none;
+  }
+
+  .evidence-table tbody tr:nth-child(even) {
     background: #fffdf8;
   }
 

@@ -1,6 +1,7 @@
 ---
 import { loadSiteCatalog } from "../lib/dataset";
 import { buildEvidenceRows } from "../lib/display";
+import { uniqueSorted } from "../lib/lookup";
 import { matchingPlans } from "../lib/match";
 import "../styles/global.css";
 
@@ -22,8 +23,15 @@ const rows = buildEvidenceRows(catalog.evidence, {
   plans,
   planVersions: catalog.planVersions,
 });
+const productOptions = uniqueSorted(rows.map((row) => row.product));
+const resultOptions = uniqueSorted(rows.map((row) => row.result));
+const entryOptions = uniqueSorted(rows.map((row) => row.entry));
 const unknownScope = catalog.evidence.filter(
   (item) => !item.plan_version && (item.tier_scope ?? "unknown") === "unknown",
+);
+const unknownMatchCount = unknownScope.reduce(
+  (total, item) => total + matchingPlans(item, catalog.planVersions).length,
+  0,
 );
 const isTestData = catalog.fixture;
 ---
@@ -36,16 +44,18 @@ const isTestData = catalog.fixture;
   </head>
   <body>
     <main>
-      <h1>AI Plans evidence</h1>
-      <p>
-        Static page built from committed JSON. No account, live search, or Magpie
-        is used at build time.
-      </p>
-      <p>
-        {catalog.products.length} products · {catalog.models.length} models · {
-          catalog.planVersions.length
-        } plan versions · {catalog.evidence.length} evidence records
-      </p>
+      <header class="page-header">
+        <h1>AI Plans evidence</h1>
+        <p>
+          Look up a model, product, result, or entry. Each row keeps the plan or
+          unknown tier, source, and checked date.
+        </p>
+        <p class="counts">
+          {catalog.products.length} products · {catalog.models.length} models · {
+            catalog.planVersions.length
+          } plan versions · {catalog.evidence.length} evidence records
+        </p>
+      </header>
       {
         isTestData && (
           <p class="banner" role="status">
@@ -56,35 +66,125 @@ const isTestData = catalog.fixture;
       }
       {catalog.notice && <p class="banner">{catalog.notice}</p>}
 
-      <section>
-        <h2>Unknown scope</h2>
-        <p>
-          An unknown tier does not match every plan. Evidence with no plan
-          version stays unknown.
+      <section class="lookup-panel" aria-labelledby="lookup-heading">
+        <h2 id="lookup-heading">Find evidence</h2>
+        <form id="lookup-form" class="lookup-form">
+          <label>
+            Search model
+            <input
+              id="filter-query"
+              name="q"
+              type="search"
+              autocomplete="off"
+              placeholder="k3.1-pro"
+            />
+          </label>
+          <label>
+            Product
+            <select id="filter-product" name="product">
+              <option value="">All products</option>
+              {productOptions.map((product) => (
+                <option value={product}>{product}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Result
+            <select id="filter-result" name="result">
+              <option value="">All results</option>
+              {resultOptions.map((result) => (
+                <option value={result}>{result}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Entry
+            <select id="filter-entry" name="entry">
+              <option value="">All entries</option>
+              {entryOptions.map((entry) => (
+                <option value={entry}>{entry}</option>
+              ))}
+            </select>
+          </label>
+          <button type="reset" id="filter-reset">Reset filters</button>
+        </form>
+        <p id="lookup-status" class="lookup-status" role="status">
+          Showing {rows.length} of {rows.length} records
         </p>
+        <p class="scope-note">
+          Unknown tier stays unknown and matches {unknownMatchCount} plans.
+          Evidence is attached to a plan only when the JSON names that plan.
+        </p>
+      </section>
+
+      <section>
+        <h2>Plan-access evidence</h2>
         {
-          unknownScope.length === 0 ? (
-            <p>No unknown-scope evidence in this dataset.</p>
+          rows.length === 0 ? (
+            <p>No evidence records are committed yet.</p>
           ) : (
-            <p>
-              {unknownScope.length} evidence records have unknown tier scope and
-              match{" "}
-              {unknownScope.reduce(
-                (total, item) =>
-                  total + matchingPlans(item, catalog.planVersions).length,
-                0,
-              )}{" "}
-              plans.
-            </p>
+            <>
+              <div class="table-wrap">
+                <table class="evidence-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Product</th>
+                      <th>Plan</th>
+                      <th>Tier</th>
+                      <th>Entry</th>
+                      <th>Result</th>
+                      <th>Source</th>
+                      <th>Checked</th>
+                    </tr>
+                  </thead>
+                  <tbody id="evidence-body">
+                    {rows.map((row) => (
+                      <tr
+                        data-model={row.model}
+                        data-product={row.product}
+                        data-result={row.result}
+                        data-entry={row.entry}
+                        data-search={row.searchText}
+                      >
+                        <td data-label="Model">{row.model}</td>
+                        <td data-label="Product">{row.product}</td>
+                        <td data-label="Plan">{row.plan}</td>
+                        <td data-label="Tier">{row.tier}</td>
+                        <td data-label="Entry">{row.entry}</td>
+                        <td data-label="Result">
+                          <span class="result-label">{row.result}</span>
+                        </td>
+                        <td data-label="Source">
+                          {row.sourceUrl ? (
+                            <a href={row.sourceUrl}>{row.sourceUrl}</a>
+                          ) : row.sourceRecordId ? (
+                            row.sourceRecordId
+                          ) : (
+                            "none"
+                          )}
+                        </td>
+                        <td data-label="Checked">
+                          <time datetime={row.checkedOn}>{row.checkedOn}</time>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p id="lookup-empty" class="lookup-empty" hidden>
+                No records match these filters.
+              </p>
+            </>
           )
         }
       </section>
 
-      <section>
-        <h2>Plan versions</h2>
+      <details class="catalog">
+        <summary>Plan versions in this dataset</summary>
         <p>
-          Plan versions listed here are catalog records. Evidence is attached
-          only when a row names that plan or an explicit tier scope.
+          These are catalog records. A row stays unknown unless the evidence
+          names a plan version.
         </p>
         {
           catalog.planVersions.length === 0 ? (
@@ -103,9 +203,7 @@ const isTestData = catalog.fixture;
                 {catalog.planVersions.map((plan) => (
                   <tr>
                     <td>{plan.id}</td>
-                    <td>
-                      {products.get(plan.product)?.name ?? plan.product}
-                    </td>
+                    <td>{products.get(plan.product)?.name ?? plan.product}</td>
                     <td>{plan.generation}</td>
                     <td>{plan.tier}</td>
                   </tr>
@@ -114,61 +212,86 @@ const isTestData = catalog.fixture;
             </table>
           )
         }
-      </section>
-
-      <section>
-        <h2>Plan-access evidence</h2>
-        <p>
-          Each row shows the model, product or plan, tier or unknown scope,
-          entry, result, source, and checked date.
-        </p>
-        {
-          rows.length === 0 ? (
-            <p>No evidence records are committed yet.</p>
-          ) : (
-            <div class="table-wrap">
-              <table class="evidence-table">
-                <thead>
-                  <tr>
-                    <th>Model</th>
-                    <th>Product</th>
-                    <th>Plan</th>
-                    <th>Tier</th>
-                    <th>Entry</th>
-                    <th>Result</th>
-                    <th>Source</th>
-                    <th>Checked</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr>
-                      <td data-label="Model">{row.model}</td>
-                      <td data-label="Product">{row.product}</td>
-                      <td data-label="Plan">{row.plan}</td>
-                      <td data-label="Tier">{row.tier}</td>
-                      <td data-label="Entry">{row.entry}</td>
-                      <td data-label="Result">{row.result}</td>
-                      <td data-label="Source">
-                        {row.sourceUrl ? (
-                          <a href={row.sourceUrl}>{row.sourceUrl}</a>
-                        ) : row.sourceRecordId ? (
-                          row.sourceRecordId
-                        ) : (
-                          "none"
-                        )}
-                      </td>
-                      <td data-label="Checked">
-                        <time datetime={row.checkedOn}>{row.checkedOn}</time>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
-      </section>
+      </details>
     </main>
+    <script>
+      import { rowMatches, type LookupFilters } from "../lib/lookup";
+
+      const form = document.querySelector<HTMLFormElement>("#lookup-form");
+      const queryInput = document.querySelector<HTMLInputElement>("#filter-query");
+      const productSelect =
+        document.querySelector<HTMLSelectElement>("#filter-product");
+      const resultSelect =
+        document.querySelector<HTMLSelectElement>("#filter-result");
+      const entrySelect =
+        document.querySelector<HTMLSelectElement>("#filter-entry");
+      const status = document.querySelector<HTMLElement>("#lookup-status");
+      const empty = document.querySelector<HTMLElement>("#lookup-empty");
+      const rows = [
+        ...document.querySelectorAll<HTMLTableRowElement>("#evidence-body tr"),
+      ];
+
+      function currentFilters(): LookupFilters {
+        return {
+          query: queryInput?.value ?? "",
+          product: productSelect?.value ?? "",
+          result: resultSelect?.value ?? "",
+          entry: entrySelect?.value ?? "",
+        };
+      }
+
+      function writeUrl(filters: LookupFilters): void {
+        const params = new URLSearchParams();
+        if (filters.query.trim()) params.set("q", filters.query.trim());
+        if (filters.product) params.set("product", filters.product);
+        if (filters.result) params.set("result", filters.result);
+        if (filters.entry) params.set("entry", filters.entry);
+        const next = params.toString();
+        const url = next ? `${location.pathname}?${next}` : location.pathname;
+        history.replaceState(null, "", url);
+      }
+
+      function readUrl(): void {
+        const params = new URLSearchParams(location.search);
+        if (queryInput) queryInput.value = params.get("q") ?? "";
+        if (productSelect) productSelect.value = params.get("product") ?? "";
+        if (resultSelect) resultSelect.value = params.get("result") ?? "";
+        if (entrySelect) entrySelect.value = params.get("entry") ?? "";
+      }
+
+      function applyFilters(updateUrl: boolean): void {
+        const filters = currentFilters();
+        let visible = 0;
+        for (const row of rows) {
+          const matches = rowMatches(
+            {
+              model: row.dataset.model ?? "",
+              product: row.dataset.product ?? "",
+              result: row.dataset.result ?? "",
+              entry: row.dataset.entry ?? "",
+              searchText: row.dataset.search ?? "",
+            },
+            filters,
+          );
+          row.hidden = !matches;
+          if (matches) visible += 1;
+        }
+        if (status) {
+          status.textContent = `Showing ${visible} of ${rows.length} records`;
+        }
+        if (empty) {
+          empty.hidden = visible !== 0;
+        }
+        if (updateUrl) writeUrl(filters);
+      }
+
+      readUrl();
+      applyFilters(false);
+      form?.addEventListener("input", () => applyFilters(true));
+      form?.addEventListener("change", () => applyFilters(true));
+      form?.addEventListener("reset", () => {
+        window.setTimeout(() => applyFilters(true), 0);
+      });
+    </script>
   </body>
 </html>
