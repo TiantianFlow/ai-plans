@@ -216,52 +216,82 @@
     {
       "id": "model-claude-5-5-haiku-max-7212adad4a",
       "vendor": "Anthropic",
-      "display_name": "claude-5-5-haiku-max"
+      "display_name": "claude-haiku-5.5-max",
+      "aliases": [
+        "claude-5-5-haiku-max"
+      ]
     },
     {
       "id": "model-claude-5-5-haiku-xhigh-4bb3848b99",
       "vendor": "Anthropic",
-      "display_name": "claude-5-5-haiku-xhigh"
+      "display_name": "claude-haiku-5.5-xhigh",
+      "aliases": [
+        "claude-5-5-haiku-xhigh"
+      ]
     },
     {
       "id": "model-claude-5-5-opus-high-7e0b5d2625",
       "vendor": "Anthropic",
-      "display_name": "claude-5-5-opus-high"
+      "display_name": "claude-opus-5.5-high",
+      "aliases": [
+        "claude-5-5-opus-high"
+      ]
     },
     {
       "id": "model-claude-5-6-opus-high-6113e44bd3",
       "vendor": "Anthropic",
-      "display_name": "claude-5-6-opus-high"
+      "display_name": "claude-opus-5.6-high",
+      "aliases": [
+        "claude-5-6-opus-high"
+      ]
     },
     {
       "id": "model-claude-5-6-opus-max-398cc95f9e",
       "vendor": "Anthropic",
-      "display_name": "claude-5-6-opus-max"
+      "display_name": "claude-opus-5.6-max",
+      "aliases": [
+        "claude-5-6-opus-max"
+      ]
     },
     {
       "id": "model-claude-5-6-opus-xhigh-6df4d1fa34",
       "vendor": "Anthropic",
-      "display_name": "claude-5-6-opus-xhigh"
+      "display_name": "claude-opus-5.6-xhigh",
+      "aliases": [
+        "claude-5-6-opus-xhigh"
+      ]
     },
     {
       "id": "model-claude-5-6-sonnet-high-703dafa0ca",
       "vendor": "Anthropic",
-      "display_name": "claude-5-6-sonnet-high"
+      "display_name": "claude-sonnet-5.6-high",
+      "aliases": [
+        "claude-5-6-sonnet-high"
+      ]
     },
     {
       "id": "model-claude-5-6-sonnet-max-1b9c9990ce",
       "vendor": "Anthropic",
-      "display_name": "claude-5-6-sonnet-max"
+      "display_name": "claude-sonnet-5.6-max",
+      "aliases": [
+        "claude-5-6-sonnet-max"
+      ]
     },
     {
       "id": "model-claude-5-6-sonnet-xhigh-534575cf84",
       "vendor": "Anthropic",
-      "display_name": "claude-5-6-sonnet-xhigh"
+      "display_name": "claude-sonnet-5.6-xhigh",
+      "aliases": [
+        "claude-5-6-sonnet-xhigh"
+      ]
     },
     {
       "id": "model-claude-fable-5-2-80f749e937",
       "vendor": "Anthropic",
-      "display_name": "claude-fable-5-2"
+      "display_name": "claude-fable-5.2",
+      "aliases": [
+        "claude-fable-5-2"
+      ]
     },
     {
       "id": "model-claude-fable-5-cd52fbaa55",
@@ -281,12 +311,18 @@
     {
       "id": "model-claude-haiku-5-5-1m-04972a9874",
       "vendor": "Anthropic",
-      "display_name": "claude-haiku-5-5 · 1m"
+      "display_name": "claude-haiku-5.5-1m",
+      "aliases": [
+        "claude-haiku-5-5 · 1m"
+      ]
     },
     {
       "id": "model-claude-haiku-5-5-5b97835f26",
       "vendor": "Anthropic",
-      "display_name": "claude-haiku-5-5"
+      "display_name": "claude-haiku-5.5",
+      "aliases": [
+        "claude-haiku-5-5"
+      ]
     },
     {
       "id": "model-claude-haiku-5.5-0846dc2415",
@@ -301,27 +337,42 @@
     {
       "id": "model-claude-opus-5-5-300k-e4b8b9c88d",
       "vendor": "Anthropic",
-      "display_name": "claude-opus-5-5 · 300k"
+      "display_name": "claude-opus-5.5-300k",
+      "aliases": [
+        "claude-opus-5-5 · 300k"
+      ]
     },
     {
       "id": "model-claude-opus-5-5-e5248c2fe6",
       "vendor": "Anthropic",
-      "display_name": "claude-opus-5-5"
+      "display_name": "claude-opus-5.5",
+      "aliases": [
+        "claude-opus-5-5"
+      ]
     },
     {
       "id": "model-claude-opus-5-5-xhigh-2c87579df4",
       "vendor": "Anthropic",
-      "display_name": "claude-opus-5-5-xhigh"
+      "display_name": "claude-opus-5.5-xhigh",
+      "aliases": [
+        "claude-opus-5-5-xhigh"
+      ]
     },
     {
       "id": "model-claude-opus-5-6-300k-25eed6752e",
       "vendor": "Anthropic",
-      "display_name": "claude-opus-5-6 · 300k"
+      "display_name": "claude-opus-5.6-300k",
+      "aliases": [
+        "claude-opus-5-6 · 300k"
+      ]
     },
     {
       "id": "model-claude-opus-5-6-fe08febfb7",
       "vendor": "Anthropic",
-      "display_name": "claude-opus-5-6"
+      "display_name": "claude-opus-5.6",
+      "aliases": [
+        "claude-opus-5-6"
+      ]
     },
     {
       "id": "model-claude-opus-5-884a561ef9",
@@ -341,27 +392,42 @@
     {
       "id": "model-claude-sonnet-5-5-1m-762e6263e1",
       "vendor": "Anthropic",
-      "display_name": "claude-sonnet-5-5 · 1m"
+      "display_name": "claude-sonnet-5.5-1m",
+      "aliases": [
+        "claude-sonnet-5-5 · 1m"
+      ]
     },
     {
       "id": "model-claude-sonnet-5-5-300k-71b1c9321b",
       "vendor": "Anthropic",
-      "display_name": "claude-sonnet-5-5 · 300k"
+      "display_name": "claude-sonnet-5.5-300k",
+      "aliases": [
+        "claude-sonnet-5-5 · 300k"
+      ]
     },
     {
       "id": "model-claude-sonnet-5-5-4572c980f4",
       "vendor": "Anthropic",
-      "display_name": "claude-sonnet-5-5"
+      "display_name": "claude-sonnet-5.5",
+      "aliases": [
+        "claude-sonnet-5-5"
+      ]
     },
     {
       "id": "model-claude-sonnet-5-6-300k-7654d82bda",
       "vendor": "Anthropic",
-      "display_name": "claude-sonnet-5-6 · 300k"
+      "display_name": "claude-sonnet-5.6-300k",
+      "aliases": [
+        "claude-sonnet-5-6 · 300k"
+      ]
     },
     {
       "id": "model-claude-sonnet-5-6-4a3905062d",
       "vendor": "Anthropic",
-      "display_name": "claude-sonnet-5-6"
+      "display_name": "claude-sonnet-5.6",
+      "aliases": [
+        "claude-sonnet-5-6"
+      ]
     },
     {
       "id": "model-claude-sonnet-5-cf836f4120",
@@ -436,77 +502,122 @@
     {
       "id": "model-deepseek-v41-flash-1017-high-6203c71f04",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v41-flash-1017-high"
+      "display_name": "deepseek-v4.1-flash-1017-high",
+      "aliases": [
+        "deepseek-v41-flash-1017-high"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-74cb57d1f6",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214"
+      "display_name": "deepseek-v4.1-flash-1214",
+      "aliases": [
+        "deepseek-v4p1-flash-1214"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-flex-3ff997194f",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214-flex"
+      "display_name": "deepseek-v4.1-flash-1214-flex",
+      "aliases": [
+        "deepseek-v4p1-flash-1214-flex"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-flex-spot-f5885a7149",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214-flex-spot"
+      "display_name": "deepseek-v4.1-flash-1214-flex-spot",
+      "aliases": [
+        "deepseek-v4p1-flash-1214-flex-spot"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-spot-bb5166db30",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214-spot"
+      "display_name": "deepseek-v4.1-flash-1214-spot",
+      "aliases": [
+        "deepseek-v4p1-flash-1214-spot"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-ultrafast-29a9134d27",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214-ultrafast"
+      "display_name": "deepseek-v4.1-flash-1214-ultrafast",
+      "aliases": [
+        "deepseek-v4p1-flash-1214-ultrafast"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-us-dfac85ee88",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214-us"
+      "display_name": "deepseek-v4.1-flash-1214-us",
+      "aliases": [
+        "deepseek-v4p1-flash-1214-us"
+      ]
     },
     {
       "id": "model-deepseek-v4p1-flash-1214-us-spot-104142d7b0",
       "vendor": "DeepSeek",
-      "display_name": "deepseek-v4p1-flash-1214-us-spot"
+      "display_name": "deepseek-v4.1-flash-1214-us-spot",
+      "aliases": [
+        "deepseek-v4p1-flash-1214-us-spot"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-0-260128-85132210c7",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-0-260128"
+      "display_name": "doubao-seedance-2.0-260128",
+      "aliases": [
+        "doubao-seedance-2-0-260128"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-0-fast-260128-339486f597",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-0-fast-260128"
+      "display_name": "doubao-seedance-2.0-fast-260128",
+      "aliases": [
+        "doubao-seedance-2-0-fast-260128"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-0-mini-260615-4ab0a1f1d6",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-0-mini-260615"
+      "display_name": "doubao-seedance-2.0-mini-260615",
+      "aliases": [
+        "doubao-seedance-2-0-mini-260615"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-5-260628-4113fa1f23",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-5-260628"
+      "display_name": "doubao-seedance-2.5-260628",
+      "aliases": [
+        "doubao-seedance-2-5-260628"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-5-flash-261115-7849f2a240",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-5-flash-261115"
+      "display_name": "doubao-seedance-2.5-flash-261115",
+      "aliases": [
+        "doubao-seedance-2-5-flash-261115"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-6-261215-c02c65d2ac",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-6-261215"
+      "display_name": "doubao-seedance-2.6-261215",
+      "aliases": [
+        "doubao-seedance-2-6-261215"
+      ]
     },
     {
       "id": "model-doubao-seedance-2-6-flash-261215-31a8d4efb0",
       "vendor": "ByteDance",
-      "display_name": "doubao-seedance-2-6-flash-261215"
+      "display_name": "doubao-seedance-2.6-flash-261215",
+      "aliases": [
+        "doubao-seedance-2-6-flash-261215"
+      ]
     },
     {
       "id": "model-gemini-2.5-flash-ec3c4fa5de",
@@ -591,27 +702,42 @@
     {
       "id": "model-gpt-6-3-astra-high-9089c4faa2",
       "vendor": "OpenAI",
-      "display_name": "gpt-6-3-astra-high"
+      "display_name": "gpt-6.3-astra-high",
+      "aliases": [
+        "gpt-6-3-astra-high"
+      ]
     },
     {
       "id": "model-gpt-6-3-astra-low-cb23cc1f49",
       "vendor": "OpenAI",
-      "display_name": "gpt-6-3-astra-low"
+      "display_name": "gpt-6.3-astra-low",
+      "aliases": [
+        "gpt-6-3-astra-low"
+      ]
     },
     {
       "id": "model-gpt-6-3-astra-max-b0871ccc2c",
       "vendor": "OpenAI",
-      "display_name": "gpt-6-3-astra-max"
+      "display_name": "gpt-6.3-astra-max",
+      "aliases": [
+        "gpt-6-3-astra-max"
+      ]
     },
     {
       "id": "model-gpt-6-3-astra-medium-9dae5768f4",
       "vendor": "OpenAI",
-      "display_name": "gpt-6-3-astra-medium"
+      "display_name": "gpt-6.3-astra-medium",
+      "aliases": [
+        "gpt-6-3-astra-medium"
+      ]
     },
     {
       "id": "model-gpt-6-3-astra-xhigh-ad157c1ec0",
       "vendor": "OpenAI",
-      "display_name": "gpt-6-3-astra-xhigh"
+      "display_name": "gpt-6.3-astra-xhigh",
+      "aliases": [
+        "gpt-6-3-astra-xhigh"
+      ]
     },
     {
       "id": "model-gpt-6-astra-5e4d894df9",
@@ -686,12 +812,18 @@
     {
       "id": "model-grok-4.7-256k-c9c8d450f2",
       "vendor": "xAI",
-      "display_name": "grok-4.7 · 256k"
+      "display_name": "grok-4.7-256k",
+      "aliases": [
+        "grok-4.7 · 256k"
+      ]
     },
     {
       "id": "model-grok-4.7-500k-940f1328a9",
       "vendor": "xAI",
-      "display_name": "grok-4.7 · 500k"
+      "display_name": "grok-4.7-500k",
+      "aliases": [
+        "grok-4.7 · 500k"
+      ]
     },
     {
       "id": "model-grok-4.7-5f97ad44b3",
@@ -806,7 +938,10 @@
     {
       "id": "model-kimi-k2p7-code-3ca746bd89",
       "vendor": "Moonshot AI",
-      "display_name": "kimi-k2p7-code"
+      "display_name": "kimi-k2.7-code",
+      "aliases": [
+        "kimi-k2p7-code"
+      ]
     },
     {
       "id": "model-kimi-k3-98daec05bd",
@@ -836,7 +971,10 @@
     {
       "id": "model-kimi-k3p1-pro-1ed4e20b39",
       "vendor": "Moonshot AI",
-      "display_name": "kimi-k3p1-pro"
+      "display_name": "kimi-k3.1-pro",
+      "aliases": [
+        "kimi-k3p1-pro"
+      ]
     },
     {
       "id": "model-kling-4.5-preview-610ffe96a1",
@@ -866,12 +1004,18 @@
     {
       "id": "model-minimax-m3p1-flash-b26b53924e",
       "vendor": "MiniMax",
-      "display_name": "minimax-m3p1-flash"
+      "display_name": "minimax-m3.1-flash",
+      "aliases": [
+        "minimax-m3p1-flash"
+      ]
     },
     {
       "id": "model-minimax-m4-54f770ae48",
       "vendor": "MiniMax",
-      "display_name": "MiniMax-M4"
+      "display_name": "minimax-m4",
+      "aliases": [
+        "MiniMax-M4"
+      ]
     },
     {
       "id": "model-minimax-m4-a6aebf2992",
