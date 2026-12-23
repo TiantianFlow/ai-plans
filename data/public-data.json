@@ -859,6 +859,11 @@
       "display_name": "mimo-v2.6-pro"
     },
     {
+      "id": "model-minimax-m3.1-flash-a78eb6f5e0",
+      "vendor": "MiniMax",
+      "display_name": "MiniMax-M3.1-Flash"
+    },
+    {
       "id": "model-minimax-m3.1-flash-da625d3569",
       "vendor": "MiniMax",
       "display_name": "minimax-m3.1-flash"
@@ -11563,6 +11568,20 @@
       "observed_on": "2026-12-15",
       "source_record_id": "probe-84b7109cb28351cc37a16cb8",
       "conditions": "OpenDesign daily API test, observed sample only. Successful call."
+    },
+    {
+      "id": "ev-856fa7d273685eae11d013d8",
+      "product": "product-minimax-cn",
+      "channel": "channel-minimax-cn",
+      "tier_scope": "unknown",
+      "model": "model-minimax-m3.1-flash-a78eb6f5e0",
+      "capability": "model_access",
+      "source_type": "local",
+      "result": "untested",
+      "checked_on": "2026-12-23",
+      "observed_on": "2026-12-23",
+      "source_record_id": "catalog-856fa7d273685eae11d013d8",
+      "conditions": "Enabled provider catalog only. Access untested for individual plans."
     },
     {
       "id": "ev-85e8c077085aa47c3624697d",
