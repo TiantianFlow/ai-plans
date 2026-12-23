@@ -1,0 +1,104 @@
+{
+  "format": "ai-plans-index",
+  "format_version": 1,
+  "fixture": true,
+  "notice": "TEST FIXTURE — not a production record",
+  "products": [
+    {
+      "id": "fixture-lab",
+      "name": "Fixture Lab",
+      "channels": [
+        { "id": "fixture-lab-web", "kind": "web" },
+        { "id": "fixture-lab-coding", "kind": "member_coding" },
+        { "id": "fixture-lab-api", "kind": "paid_api" }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "fixture-model-alpha",
+      "vendor": "fixture",
+      "display_name": "Fixture Model Alpha",
+      "version": "alpha-1",
+      "aliases": ["fixture-alpha", "fma"],
+      "platform_model_id": "fixture-lab/alpha"
+    }
+  ],
+  "plan_versions": [
+    {
+      "id": "fixture-lab-legacy-tier-a",
+      "product": "fixture-lab",
+      "generation": "legacy",
+      "tier": "tier-a",
+      "availability": "legacy",
+      "price": { "amount": 19, "currency": "USD", "period": "month" }
+    },
+    {
+      "id": "fixture-lab-current-tier-b",
+      "product": "fixture-lab",
+      "generation": "current",
+      "tier": "tier-b",
+      "availability": "purchasable",
+      "price": { "amount": 19, "currency": "USD", "period": "month" }
+    }
+  ],
+  "features": [
+    {
+      "id": "fixture-feature-long-context",
+      "product": "fixture-lab",
+      "name": "Long context"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "fixture-evidence-alpha-legacy-official",
+      "product": "fixture-lab",
+      "channel": "fixture-lab-coding",
+      "plan_version": "fixture-lab-legacy-tier-a",
+      "tier_scope": "specific",
+      "model": "fixture-model-alpha",
+      "capability": "model_access",
+      "source_type": "official",
+      "result": "available",
+      "checked_on": "2026-12-23",
+      "source_url": "https://example.test/fixture-lab/models"
+    },
+    {
+      "id": "fixture-evidence-alpha-current-official",
+      "product": "fixture-lab",
+      "channel": "fixture-lab-coding",
+      "plan_version": "fixture-lab-current-tier-b",
+      "tier_scope": "specific",
+      "model": "fixture-model-alpha",
+      "capability": "model_access",
+      "source_type": "official",
+      "result": "available",
+      "checked_on": "2026-12-23",
+      "source_url": "https://example.test/fixture-lab/models"
+    },
+    {
+      "id": "fixture-evidence-long-context-legacy",
+      "product": "fixture-lab",
+      "channel": "fixture-lab-coding",
+      "plan_version": "fixture-lab-legacy-tier-a",
+      "tier_scope": "specific",
+      "model": "fixture-model-alpha",
+      "feature": "fixture-feature-long-context",
+      "capability": "feature",
+      "source_type": "official",
+      "result": "supported",
+      "checked_on": "2026-12-23",
+      "source_url": "https://example.test/fixture-lab/features"
+    },
+    {
+      "id": "fixture-evidence-unknown-tier",
+      "product": "fixture-lab",
+      "channel": "fixture-lab-web",
+      "tier_scope": "unknown",
+      "model": "fixture-model-alpha",
+      "capability": "model_access",
+      "result": "unknown",
+      "checked_on": "2026-12-23"
+    }
+  ]
+}

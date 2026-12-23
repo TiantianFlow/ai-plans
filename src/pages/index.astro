@@ -1,0 +1,204 @@
+---
+import { loadSiteCatalog } from "../lib/dataset";
+import { matchingPlans, plansWithSamePrice } from "../lib/match";
+import "../styles/global.css";
+
+const catalog = loadSiteCatalog();
+const products = new Map(catalog.products.map((item) => [item.id, item]));
+const channels = new Map(
+  catalog.products.flatMap((product) =>
+    product.channels.map((channel) => [channel.id, channel] as const),
+  ),
+);
+const models = new Map(catalog.models.map((item) => [item.id, item]));
+const features = new Map(catalog.features.map((item) => [item.id, item]));
+const plans = new Map(catalog.planVersions.map((item) => [item.id, item]));
+const samePriceGroups = plansWithSamePrice(catalog.planVersions);
+const unknownScope = catalog.evidence.filter(
+  (item) => !item.plan_version && item.tier_scope === "unknown",
+);
+const isTestData = catalog.fixture;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Plans evidence</title>
+  </head>
+  <body>
+    <main>
+      <h1>AI Plans evidence</h1>
+      <p>
+        Static page built from committed JSON. No account, live search, or Magpie
+        is used at build time.
+      </p>
+      {
+        isTestData && (
+          <p class="banner" role="status">
+            TEST DATA. These records are fictional fixtures for the first static
+            path. They are not verified Kimi facts.
+          </p>
+        )
+      }
+      {
+        catalog.notice && <p class="banner">{catalog.notice}</p>
+      }
+
+      <section>
+        <h2>Plan versions</h2>
+        <p>
+          Price is an attribute. Same-price plans from different generations keep
+          separate IDs.
+        </p>
+        {
+          catalog.planVersions.length === 0 ? (
+            <p>No production plan versions are committed yet.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Generation</th>
+                  <th>Tier</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody>
+                {catalog.planVersions.map((plan) => (
+                  <tr>
+                    <td>{plan.id}</td>
+                    <td>{plan.generation}</td>
+                    <td>{plan.tier}</td>
+                    <td>
+                      {plan.price
+                        ? `${plan.price.amount} ${plan.price.currency} / ${plan.price.period}`
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        }
+        {
+          samePriceGroups.map((group) => (
+            <p>
+              Same price, separate plans:{" "}
+              {group.map((plan) => plan.id).join(", ")}
+            </p>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Unknown scope</h2>
+        <p>An unknown tier does not match every plan.</p>
+        {
+          unknownScope.length === 0 ? (
+            <p>No unknown-scope evidence in this dataset.</p>
+          ) : (
+            <ul>
+              {unknownScope.map((item) => (
+                <li>
+                  {item.id} matches{" "}
+                  {matchingPlans(item, catalog.planVersions).length} plans
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+
+      <section>
+        <h2>Plan-access evidence</h2>
+        {
+          catalog.evidence.length === 0 ? (
+            <p>No evidence records are committed yet.</p>
+          ) : (
+            <ol class="evidence">
+              {catalog.evidence.map((record) => {
+                const plan = record.plan_version
+                  ? plans.get(record.plan_version)
+                  : undefined;
+                const model = record.model ? models.get(record.model) : undefined;
+                const feature = record.feature
+                  ? features.get(record.feature)
+                  : undefined;
+                const product = products.get(record.product);
+                const channel = channels.get(record.channel);
+                return (
+                  <li>
+                    <article>
+                      <h3>{record.id}</h3>
+                      <dl>
+                        <div>
+                          <dt>Product</dt>
+                          <dd>{product?.name ?? record.product}</dd>
+                        </div>
+                        <div>
+                          <dt>Channel</dt>
+                          <dd>
+                            {channel
+                              ? `${channel.id} (${channel.kind})`
+                              : record.channel}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Plan version</dt>
+                          <dd>
+                            {plan?.id ??
+                              record.plan_version ??
+                              record.tier_scope ??
+                              "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Capability</dt>
+                          <dd>
+                            {record.capability === "feature"
+                              ? `feature: ${feature?.name ?? record.feature}`
+                              : `model access: ${model?.display_name ?? record.model}`}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Result</dt>
+                          <dd>{record.result}</dd>
+                        </div>
+                        <div>
+                          <dt>Source type</dt>
+                          <dd>{record.source_type ?? "—"}</dd>
+                        </div>
+                        <div>
+                          <dt>Source</dt>
+                          <dd>
+                            {record.source_url ? (
+                              <a href={record.source_url}>{record.source_url}</a>
+                            ) : record.source_record_id ? (
+                              record.source_record_id
+                            ) : (
+                              "none"
+                            )}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Checked</dt>
+                          <dd>
+                            <time datetime={record.checked_on}>
+                              {record.checked_on}
+                            </time>
+                          </dd>
+                        </div>
+                      </dl>
+                      {record.conditions && <p>{record.conditions}</p>}
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+          )
+        }
+      </section>
+    </main>
+  </body>
+</html>

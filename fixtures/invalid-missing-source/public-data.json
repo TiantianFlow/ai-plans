@@ -1,0 +1,43 @@
+{
+  "format": "ai-plans-index",
+  "format_version": 1,
+  "fixture": true,
+  "notice": "TEST FIXTURE — not a production record",
+  "products": [
+    {
+      "id": "fixture-lab",
+      "name": "Fixture Lab",
+      "channels": [{ "id": "fixture-lab-coding", "kind": "member_coding" }]
+    }
+  ],
+  "models": [
+    {
+      "id": "fixture-model-alpha",
+      "vendor": "fixture",
+      "display_name": "Fixture Model Alpha"
+    }
+  ],
+  "plan_versions": [
+    {
+      "id": "fixture-lab-legacy-tier-a",
+      "product": "fixture-lab",
+      "generation": "legacy",
+      "tier": "tier-a"
+    }
+  ],
+  "features": [],
+  "evidence": [
+    {
+      "id": "fixture-confirmed-no-source",
+      "product": "fixture-lab",
+      "channel": "fixture-lab-coding",
+      "plan_version": "fixture-lab-legacy-tier-a",
+      "tier_scope": "specific",
+      "model": "fixture-model-alpha",
+      "capability": "model_access",
+      "source_type": "official",
+      "result": "available",
+      "checked_on": "2026-12-23"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+:root {
+  color-scheme: light;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  line-height: 1.5;
+  color: #1c1915;
+  background: #f6f1e8;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.banner {
+  padding: 0.85rem 1rem;
+  background: #efe2c4;
+  border: 1px solid #c4b48a;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fffdf8;
+}
+
+th,
+td {
+  border: 1px solid #d9d0c1;
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.evidence {
+  padding: 0;
+  list-style: none;
+}
+
+.evidence article {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  background: #fffdf8;
+  border: 1px solid #d9d0c1;
+}
+
+dl {
+  display: grid;
+  gap: 0.45rem;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.75rem;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+a {
+  color: #0f4c81;
+}
+
+@media (max-width: 40rem) {
+  dl div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
