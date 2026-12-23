@@ -2,7 +2,7 @@
 
 Static site for public AI plan-access evidence. This repository holds the Pages site and the committed structured data. Collection scripts and later service code live in [TiantianFlow/ai-plans-index](https://github.com/TiantianFlow/ai-plans-index).
 
-The site only reads public JSON committed here. Builds do not use an online account, Magpie, or live search.
+The site only reads public JSON committed here. Builds do not fetch a live URL, use an online account, run Magpie, or search the live web.
 
 ## Data format
 
@@ -45,7 +45,13 @@ Evidence plan targeting is one of:
 
 Evidence `checked_on` is `YYYY-MM-DD` or an RFC 3339 timestamp with a timezone. A confirmed result is any result other than `untested`, `unconfirmed`, and `unknown`. Confirmed records need `source_url` or `source_record_id`.
 
-Production data lives in `data/public-data.json`. Until verified production records are added, that file stays empty and the default build reads `fixtures/demo/public-data.json`. Those fixture records are **test data**, not verified Kimi facts.
+Production data lives in `data/public-data.json`. That file is the published export copied from `ai-plans-index`. The default validate, build, and preview all read this committed file. The page lists model, product or plan, tier or unknown, entry, result, source, and checked date. Quota, equivalent tokens, and API price stay off the page.
+
+Test fixtures live in `fixtures/`. They are **test data**, not production records. Build the demo fixture with:
+
+```bash
+AI_PLANS_DATA=fixtures/demo npm run build
+```
 
 Invalid example used by validation:
 
@@ -77,6 +83,7 @@ Validate a specific file or directory:
 ```bash
 npm run validate -- data
 AI_PLANS_DATA=data npm run validate
+npm run validate -- fixtures/demo
 ```
 
 Validation fails on duplicate IDs, broken references, unreadable times, sensitive fields, and confirmed records with no source. The error names the file.
@@ -93,13 +100,7 @@ npm test
 npm run build
 ```
 
-This validates the selected dataset, then writes static HTML to `dist/`.
-
-To build the empty production dataset:
-
-```bash
-AI_PLANS_DATA=data npm run build
-```
+This validates the committed production dataset, then writes static HTML to `dist/`. The build reads `data/public-data.json`. It does not download the published JSON.
 
 ## Preview
 

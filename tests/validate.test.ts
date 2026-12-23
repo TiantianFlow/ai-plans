@@ -21,8 +21,9 @@ describe("validation", () => {
 
   it("accepts production data", () => {
     const catalog = loadAndValidate(path.join(repoRoot(), "data/public-data.json"));
-    expect(catalog.fixture).not.toBe(true);
+    expect(catalog.fixture).toBe(false);
     expect(catalog.evidence.length).toBeGreaterThan(0);
+    expect(catalog.models.length).toBeGreaterThan(0);
   });
 
   it("rejects duplicate IDs and names the file", () => {

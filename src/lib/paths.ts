@@ -42,7 +42,7 @@ export function resolveDataPath(explicit?: string): string {
     ? path.isAbsolute(chosen)
       ? chosen
       : path.resolve(repoRoot(), chosen)
-    : path.resolve(repoRoot(), "fixtures/demo");
+    : path.resolve(repoRoot(), "data");
 
   if (fs.existsSync(resolved) && fs.statSync(resolved).isDirectory()) {
     return path.join(resolved, PUBLIC_DATA_FILE);

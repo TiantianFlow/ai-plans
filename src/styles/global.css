@@ -11,7 +11,7 @@ body {
 }
 
 main {
-  max-width: 58rem;
+  max-width: 78rem;
   margin: 0 auto;
   padding: 2rem 1.25rem 4rem;
 }
@@ -29,6 +29,10 @@ h3 {
   border: 1px solid #c4b48a;
 }
 
+.table-wrap {
+  overflow-x: auto;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -43,44 +47,61 @@ td {
   vertical-align: top;
 }
 
-.evidence {
-  padding: 0;
-  list-style: none;
+.evidence-table {
+  min-width: 64rem;
+  font-size: 0.95rem;
 }
 
-.evidence article {
-  margin: 0 0 1rem;
-  padding: 1rem;
-  background: #fffdf8;
-  border: 1px solid #d9d0c1;
-}
-
-dl {
-  display: grid;
-  gap: 0.45rem;
-}
-
-dl div {
-  display: grid;
-  grid-template-columns: 8rem 1fr;
-  gap: 0.75rem;
-}
-
-dt {
-  font-weight: 600;
-}
-
-dd {
-  margin: 0;
+.evidence-table td:nth-child(7) {
+  word-break: break-all;
 }
 
 a {
   color: #0f4c81;
 }
 
-@media (max-width: 40rem) {
-  dl div {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
+@media (max-width: 48rem) {
+  main {
+    padding: 1.25rem 0.75rem 3rem;
+  }
+
+  .evidence-table,
+  .evidence-table tbody,
+  .evidence-table tr,
+  .evidence-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .evidence-table {
+    min-width: 0;
+  }
+
+  .evidence-table thead {
+    display: none;
+  }
+
+  .evidence-table tr {
+    margin: 0 0 0.85rem;
+    border: 1px solid #d9d0c1;
+    background: #fffdf8;
+  }
+
+  .evidence-table td {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.5rem;
+    border: 0;
+    border-bottom: 1px solid #eee6d8;
+  }
+
+  .evidence-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .evidence-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
   }
 }
