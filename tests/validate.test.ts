@@ -19,9 +19,11 @@ describe("validation", () => {
     );
   });
 
-  it("accepts empty production data", () => {
+  it("accepts committed production data", () => {
     const catalog = loadAndValidate(path.join(repoRoot(), "data/public-data.json"));
-    expect(catalog.evidence).toEqual([]);
+    expect(catalog.fixture).toBe(false);
+    expect(catalog.evidence.length).toBeGreaterThan(0);
+    expect(catalog.models.length).toBeGreaterThan(0);
   });
 
   it("rejects duplicate IDs and names the file", () => {

@@ -40,4 +40,17 @@ describe("plan matching", () => {
       "fixture-lab-legacy-tier-a",
     ]);
   });
+
+  it("does not match published unknown-scope production evidence to every plan", () => {
+    const production = loadAndValidate(
+      path.join(repoRoot(), "data/public-data.json"),
+    );
+    const unknown = production.evidence.filter(
+      (item) => !item.plan_version && item.tier_scope === "unknown",
+    );
+    expect(unknown.length).toBeGreaterThan(0);
+    for (const item of unknown) {
+      expect(matchingPlans(item, production.planVersions)).toEqual([]);
+    }
+  });
 });

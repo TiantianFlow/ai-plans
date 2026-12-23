@@ -1,6 +1,7 @@
 ---
 import { loadSiteCatalog } from "../lib/dataset";
-import { matchingPlans, plansWithSamePrice } from "../lib/match";
+import { buildEvidenceRows } from "../lib/display";
+import { matchingPlans } from "../lib/match";
 import "../styles/global.css";
 
 const catalog = loadSiteCatalog();
@@ -13,9 +14,16 @@ const channels = new Map(
 const models = new Map(catalog.models.map((item) => [item.id, item]));
 const features = new Map(catalog.features.map((item) => [item.id, item]));
 const plans = new Map(catalog.planVersions.map((item) => [item.id, item]));
-const samePriceGroups = plansWithSamePrice(catalog.planVersions);
+const rows = buildEvidenceRows(catalog.evidence, {
+  products,
+  channels,
+  models,
+  features,
+  plans,
+  planVersions: catalog.planVersions,
+});
 const unknownScope = catalog.evidence.filter(
-  (item) => !item.plan_version && item.tier_scope === "unknown",
+  (item) => !item.plan_version && (item.tier_scope ?? "unknown") === "unknown",
 );
 const isTestData = catalog.fixture;
 ---
@@ -33,169 +41,131 @@ const isTestData = catalog.fixture;
         Static page built from committed JSON. No account, live search, or Magpie
         is used at build time.
       </p>
+      <p>
+        {catalog.products.length} products · {catalog.models.length} models · {
+          catalog.planVersions.length
+        } plan versions · {catalog.evidence.length} evidence records
+      </p>
       {
         isTestData && (
           <p class="banner" role="status">
-            TEST DATA. These records are fictional fixtures for the first static
-            path. They are not verified Kimi facts.
+            TEST DATA. These records are fictional fixtures. They are not
+            verified production facts.
           </p>
         )
       }
-      {
-        catalog.notice && <p class="banner">{catalog.notice}</p>
-      }
+      {catalog.notice && <p class="banner">{catalog.notice}</p>}
+
+      <section>
+        <h2>Unknown scope</h2>
+        <p>
+          An unknown tier does not match every plan. Evidence with no plan
+          version stays unknown.
+        </p>
+        {
+          unknownScope.length === 0 ? (
+            <p>No unknown-scope evidence in this dataset.</p>
+          ) : (
+            <p>
+              {unknownScope.length} evidence records have unknown tier scope and
+              match{" "}
+              {unknownScope.reduce(
+                (total, item) =>
+                  total + matchingPlans(item, catalog.planVersions).length,
+                0,
+              )}{" "}
+              plans.
+            </p>
+          )
+        }
+      </section>
 
       <section>
         <h2>Plan versions</h2>
         <p>
-          Price is an attribute. Same-price plans from different generations keep
-          separate IDs.
+          Plan versions listed here are catalog records. Evidence is attached
+          only when a row names that plan or an explicit tier scope.
         </p>
         {
           catalog.planVersions.length === 0 ? (
-            <p>No production plan versions are committed yet.</p>
+            <p>No plan versions are committed in this dataset.</p>
           ) : (
             <table>
               <thead>
                 <tr>
                   <th>ID</th>
+                  <th>Product</th>
                   <th>Generation</th>
                   <th>Tier</th>
-                  <th>Price</th>
                 </tr>
               </thead>
               <tbody>
                 {catalog.planVersions.map((plan) => (
                   <tr>
                     <td>{plan.id}</td>
+                    <td>
+                      {products.get(plan.product)?.name ?? plan.product}
+                    </td>
                     <td>{plan.generation}</td>
                     <td>{plan.tier}</td>
-                    <td>
-                      {plan.price
-                        ? `${plan.price.amount} ${plan.price.currency} / ${plan.price.period}`
-                        : "—"}
-                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )
         }
-        {
-          samePriceGroups.map((group) => (
-            <p>
-              Same price, separate plans:{" "}
-              {group.map((plan) => plan.id).join(", ")}
-            </p>
-          ))
-        }
-      </section>
-
-      <section>
-        <h2>Unknown scope</h2>
-        <p>An unknown tier does not match every plan.</p>
-        {
-          unknownScope.length === 0 ? (
-            <p>No unknown-scope evidence in this dataset.</p>
-          ) : (
-            <ul>
-              {unknownScope.map((item) => (
-                <li>
-                  {item.id} matches{" "}
-                  {matchingPlans(item, catalog.planVersions).length} plans
-                </li>
-              ))}
-            </ul>
-          )
-        }
       </section>
 
       <section>
         <h2>Plan-access evidence</h2>
+        <p>
+          Each row shows the model, product or plan, tier or unknown scope,
+          entry, result, source, and checked date.
+        </p>
         {
-          catalog.evidence.length === 0 ? (
+          rows.length === 0 ? (
             <p>No evidence records are committed yet.</p>
           ) : (
-            <ol class="evidence">
-              {catalog.evidence.map((record) => {
-                const plan = record.plan_version
-                  ? plans.get(record.plan_version)
-                  : undefined;
-                const model = record.model ? models.get(record.model) : undefined;
-                const feature = record.feature
-                  ? features.get(record.feature)
-                  : undefined;
-                const product = products.get(record.product);
-                const channel = channels.get(record.channel);
-                return (
-                  <li>
-                    <article>
-                      <h3>{record.id}</h3>
-                      <dl>
-                        <div>
-                          <dt>Product</dt>
-                          <dd>{product?.name ?? record.product}</dd>
-                        </div>
-                        <div>
-                          <dt>Channel</dt>
-                          <dd>
-                            {channel
-                              ? `${channel.id} (${channel.kind})`
-                              : record.channel}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Plan version</dt>
-                          <dd>
-                            {plan?.id ??
-                              record.plan_version ??
-                              record.tier_scope ??
-                              "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Capability</dt>
-                          <dd>
-                            {record.capability === "feature"
-                              ? `feature: ${feature?.name ?? record.feature}`
-                              : `model access: ${model?.display_name ?? record.model}`}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Result</dt>
-                          <dd>{record.result}</dd>
-                        </div>
-                        <div>
-                          <dt>Source type</dt>
-                          <dd>{record.source_type ?? "—"}</dd>
-                        </div>
-                        <div>
-                          <dt>Source</dt>
-                          <dd>
-                            {record.source_url ? (
-                              <a href={record.source_url}>{record.source_url}</a>
-                            ) : record.source_record_id ? (
-                              record.source_record_id
-                            ) : (
-                              "none"
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Checked</dt>
-                          <dd>
-                            <time datetime={record.checked_on}>
-                              {record.checked_on}
-                            </time>
-                          </dd>
-                        </div>
-                      </dl>
-                      {record.conditions && <p>{record.conditions}</p>}
-                    </article>
-                  </li>
-                );
-              })}
-            </ol>
+            <div class="table-wrap">
+              <table class="evidence-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Product</th>
+                    <th>Plan</th>
+                    <th>Tier</th>
+                    <th>Entry</th>
+                    <th>Result</th>
+                    <th>Source</th>
+                    <th>Checked</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr>
+                      <td>{row.model}</td>
+                      <td>{row.product}</td>
+                      <td>{row.plan}</td>
+                      <td>{row.tier}</td>
+                      <td>{row.entry}</td>
+                      <td>{row.result}</td>
+                      <td>
+                        {row.sourceUrl ? (
+                          <a href={row.sourceUrl}>{row.sourceUrl}</a>
+                        ) : row.sourceRecordId ? (
+                          row.sourceRecordId
+                        ) : (
+                          "none"
+                        )}
+                      </td>
+                      <td>
+                        <time datetime={row.checkedOn}>{row.checkedOn}</time>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )
         }
       </section>
