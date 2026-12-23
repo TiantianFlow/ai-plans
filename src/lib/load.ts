@@ -45,5 +45,6 @@ export function loadCatalog(filePath: string): Catalog {
     planVersions: result.data.plan_versions,
     features: result.data.features,
     evidence: result.data.evidence,
+    quotas: result.data.quotas ?? [],
   };
 }

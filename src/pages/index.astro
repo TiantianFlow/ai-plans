@@ -4,6 +4,10 @@ import { buildEvidenceRows } from "../lib/display";
 import { uniqueSorted } from "../lib/lookup";
 import { matchingPlans } from "../lib/match";
 import { aliasesForCanonical, uniqueCanonicalNames } from "../lib/models";
+import {
+  ALLOWANCE_NOT_RECORDED,
+  buildPlanQuotaViews,
+} from "../lib/quota";
 import "../styles/global.css";
 
 const catalog = loadSiteCatalog();
@@ -37,6 +41,11 @@ const unknownMatchCount = unknownScope.reduce(
   0,
 );
 const isTestData = catalog.fixture;
+const planQuotas = buildPlanQuotaViews(
+  catalog.planVersions,
+  catalog.quotas,
+  products,
+);
 ---
 
 <html lang="en">
@@ -51,7 +60,7 @@ const isTestData = catalog.fixture;
         <h1>AI Plans evidence</h1>
         <p>
           Look up a model, product, result, or entry. Each row keeps the plan or
-          unknown tier, source, and checked date.
+          unknown tier, source, and checked date. Plan quota is listed below.
         </p>
         <p class="counts">
           {catalog.products.length} products · {modelOptions.length} models · {
@@ -136,6 +145,73 @@ const isTestData = catalog.fixture;
           Unknown tier stays unknown and matches {unknownMatchCount} plans.
           Evidence is attached to a plan only when the JSON names that plan.
         </p>
+      </section>
+
+      <section class="quota-panel" aria-labelledby="quota-heading">
+        <h2 id="quota-heading">Plan quota</h2>
+        <p>
+          Each plan version shows its recorded allowance, or states that the
+          allowance is not recorded. Unknown amounts stay unknown.
+        </p>
+        {
+          planQuotas.length === 0 ? (
+            <p>No plan versions are committed in this dataset.</p>
+          ) : (
+            <div class="table-wrap">
+              <table class="quota-table">
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Product</th>
+                    <th>Tier</th>
+                    <th>Allowance</th>
+                    <th>Unit</th>
+                    <th>Window</th>
+                    <th>Source</th>
+                    <th>Observed</th>
+                  </tr>
+                </thead>
+                <tbody id="quota-body">
+                  {planQuotas.flatMap((plan) =>
+                    plan.recorded
+                      ? plan.records.map((record) => (
+                          <tr data-product={plan.product} data-plan={plan.planId}>
+                            <td data-label="Plan">{plan.generation} / {plan.planId}</td>
+                            <td data-label="Product">{plan.product}</td>
+                            <td data-label="Tier">{plan.tier}</td>
+                            <td data-label="Allowance">{record.amountLabel}</td>
+                            <td data-label="Unit">{record.unit}</td>
+                            <td data-label="Window">{record.window}</td>
+                            <td data-label="Source">
+                              {record.sourceUrl ? (
+                                <a href={record.sourceUrl}>{record.sourceUrl}</a>
+                              ) : (
+                                record.sourceRecordId
+                              )}
+                            </td>
+                            <td data-label="Observed">
+                              <time datetime={record.observedOn}>
+                                {record.observedOn}
+                              </time>
+                            </td>
+                          </tr>
+                        ))
+                      : [
+                          <tr data-product={plan.product} data-plan={plan.planId}>
+                            <td data-label="Plan">{plan.generation} / {plan.planId}</td>
+                            <td data-label="Product">{plan.product}</td>
+                            <td data-label="Tier">{plan.tier}</td>
+                            <td data-label="Allowance" colspan="5">
+                              {ALLOWANCE_NOT_RECORDED}
+                            </td>
+                          </tr>,
+                        ],
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
       </section>
 
       <section>
@@ -261,6 +337,9 @@ const isTestData = catalog.fixture;
       const rows = [
         ...document.querySelectorAll<HTMLTableRowElement>("#evidence-body tr"),
       ];
+      const quotaRows = [
+        ...document.querySelectorAll<HTMLTableRowElement>("#quota-body tr"),
+      ];
       const nameIndex = options.map((option) => ({
         canonical: option.dataset.name ?? "",
         aliases: (option.dataset.aliases ?? "")
@@ -344,6 +423,10 @@ const isTestData = catalog.fixture;
         }
         if (empty) {
           empty.hidden = visible !== 0;
+        }
+        for (const row of quotaRows) {
+          const product = row.dataset.product ?? "";
+          row.hidden = Boolean(filters.product) && product !== filters.product;
         }
         if (updateUrl) writeUrl(filters);
       }

@@ -6,6 +6,7 @@ import {
   UNCONFIRMED_RESULTS,
   type Catalog,
   type Evidence,
+  type Quota,
 } from "./schema";
 
 const SENSITIVE_KEYS = new Set([
@@ -19,9 +20,18 @@ const SENSITIVE_KEYS = new Set([
   "password",
   "authorization",
   "cookie",
+  "cookies",
   "private_key",
   "session",
   "session_id",
+  "account",
+  "account_id",
+  "request_body",
+  "raw_log",
+  "raw_logs",
+  "host_path",
+  "local_path",
+  "machine_path",
 ]);
 
 function displayPath(filePath: string): string {
@@ -113,6 +123,7 @@ export function validateCatalog(catalog: Catalog): void {
   const plans = indexById(catalog.planVersions, file, issues);
   const features = indexById(catalog.features, file, issues);
   const evidence = indexById(catalog.evidence, file, issues);
+  const quotas = indexById(catalog.quotas, file, issues);
   const channels = new Map<string, { productId: string }>();
 
   const globalIds = new Map<string, string>();
@@ -122,6 +133,7 @@ export function validateCatalog(catalog: Catalog): void {
     ["plan_versions", catalog.planVersions],
     ["features", catalog.features],
     ["evidence", catalog.evidence],
+    ["quotas", catalog.quotas],
   ];
   for (const [kind, records] of collections) {
     for (const record of records) {
@@ -210,9 +222,30 @@ export function validateCatalog(catalog: Catalog): void {
     }
   }
 
+  for (const quota of catalog.quotas) {
+    requireRef(plans, quota.plan_version, file, "plan version", issues, quota.id);
+    requireRef(quotas, quota.corrects, file, "quota", issues, quota.id);
+    if (quota.corrects === quota.id) {
+      issues.push(issue(file, `quota "${quota.id}" cannot correct itself`));
+    }
+    if (!hasQuotaSource(quota)) {
+      issues.push(issue(file, `quota "${quota.id}" has no source`));
+    }
+    if (quota.amount !== undefined && !Number.isFinite(quota.amount)) {
+      issues.push(issue(file, `quota "${quota.id}" amount must be a finite number`));
+    }
+  }
+
   if (issues.length > 0) {
     throw new ValidationError(issues);
   }
+}
+
+function hasQuotaSource(record: Quota): boolean {
+  return Boolean(
+    (record.source_url && record.source_url.trim()) ||
+      (record.source_record_id && record.source_record_id.trim()),
+  );
 }
 
 export function loadAndValidate(filePath: string): Catalog {

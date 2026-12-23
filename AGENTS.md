@@ -10,7 +10,7 @@ Collection scripts and later service code belong in [TiantianFlow/ai-plans-index
 - Test fixtures: `fixtures/` (never copy fixture rows into `data/`)
 - Format: JSON, same shape as the index export, documented in `README.md`
 
-`data/public-data.json` is the published production export copied from `ai-plans-index`. The default build reads that committed file. Do not invent plan tiers. When a published row has no `plan_version` and `tier_scope` is `"unknown"`, keep that unknown state.
+`data/public-data.json` is the published production export copied from `ai-plans-index`. The default build reads that committed file. Do not invent plan tiers. When a published row has no `plan_version` and `tier_scope` is `"unknown"`, keep that unknown state. Do not invent quota amounts. When a plan has no quota record, leave that allowance unrecorded.
 
 ## How to append a record
 

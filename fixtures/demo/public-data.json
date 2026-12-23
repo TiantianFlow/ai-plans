@@ -100,5 +100,26 @@
       "result": "unknown",
       "checked_on": "2026-12-23"
     }
+  ],
+  "quotas": [
+    {
+      "id": "fixture-quota-legacy-requests-5h",
+      "plan_version": "fixture-lab-legacy-tier-a",
+      "amount": 100,
+      "unit": "requests",
+      "window": "5h",
+      "source_type": "official",
+      "source_url": "https://example.test/fixture-lab/quota",
+      "observed_on": "2026-12-23"
+    },
+    {
+      "id": "fixture-quota-current-unknown-amount",
+      "plan_version": "fixture-lab-current-tier-b",
+      "unit": "unknown",
+      "window": "unknown",
+      "source_type": "local",
+      "source_record_id": "fixture-quota-unknown-amount",
+      "observed_on": "2026-12-23"
+    }
   ]
 }
