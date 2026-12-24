@@ -1,0 +1,12 @@
+---
+import PlanPage from "../../../../components/PlanPage.astro";
+import type { PlanRef } from "../../../../lib/site/compute";
+import { planPaths } from "../../../../lib/site/routes";
+import type { Lang } from "../../../../lib/site/text";
+
+export const getStaticPaths = planPaths;
+type Props = { lang: Lang; ref: PlanRef };
+const { lang, ref } = Astro.props;
+---
+
+<PlanPage lang={lang} ref={ref} mode="range" />

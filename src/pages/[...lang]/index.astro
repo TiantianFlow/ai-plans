@@ -1,0 +1,37 @@
+---
+import Layout from "../../components/Layout.astro";
+import { index, site } from "../../lib/site";
+import { isFirstParty, officialRows } from "../../lib/site/compute";
+import { langPaths, url, words, type Lang } from "../../lib/site/text";
+
+export const getStaticPaths = langPaths;
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const { t, date, spaced } = words(lang);
+const models = [...site.models]
+  .sort((a, b) => (b.launched_on ?? "").localeCompare(a.launched_on ?? "") || a.name.localeCompare(b.name))
+  .map((model) => {
+    const having = index.members.filter((member) => {
+      const product = site.products.find((item) => item.id === member.id);
+      return (product && officialRows(product, model.id).some((row) => row.had && !row.until)) || index.forModel(model).some((item) => item.id === member.id && !item.goneSince);
+    });
+    const first = having.filter((item) => isFirstParty(item, model)).length;
+    return { model, first, third: having.length - first };
+  });
+---
+
+<Layout lang={lang} path="" nav="models" heading={t("Models", "模型")}
+  title={t("AI Plans: which coding plan has which model", "AI Plans：哪个编程套餐有哪个模型")}
+  description={t("Which AI coding plans include which models, and how much of each model they give.", "哪些 AI 编程套餐有哪些模型，各给多少用量。")}>
+  <div class="in lst">
+    {models.length === 0 && <p class="none">{t("No data yet.", "暂无数据。")}</p>}
+    {models.map(({ model, first, third }) => (
+      <div class="li">
+        <h2><a href={url(lang, `models/${model.id}/`)}>{model.name}</a><small>{t(`Made by ${model.maker}`, `${spaced(model.maker_zh)}出品`)}</small></h2>
+        <p>{t(`${first + third} product${first + third === 1 ? "" : "s"}`, `${first + third} 家有`)}<small>{t(`${first} first party, ${third} third party`, `官方 ${first} 家，第三方 ${third} 家`)}</small></p>
+        <p>{model.launched_on ? date(model.launched_on) : "–"}<small>{t("Launched", "上线")}</small></p>
+        <p class="go"><a href={url(lang, `models/${model.id}/value/`)}>{t("Value", "性价比")}</a><a href={url(lang, `models/${model.id}/first-14-days/`)}>{t("First 14 days", "上线头14天")}</a></p>
+      </div>
+    ))}
+  </div>
+</Layout>

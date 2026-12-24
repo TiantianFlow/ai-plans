@@ -1,0 +1,42 @@
+---
+import { WEEKS, type PlanModelRow } from "../lib/site/compute";
+import { addDays, daysBetween } from "../lib/site/dates";
+import { words, type Lang } from "../lib/site/text";
+
+type Props = { lang: Lang; row: PlanModelRow; start: string };
+const { lang, row, start } = Astro.props;
+const { t } = words(lang);
+const W = 700, H = 112, TOP = 1.74;
+const x = (day: number) => (day / (7 * WEEKS)) * W;
+const y = (ratio: number) => H - ((Math.max(0.35, Math.min(ratio, TOP)) - 0.35) / 1.45) * H;
+const firstDay = row.firstWorked ? Math.max(0, daysBetween(start, row.firstWorked)) : 0;
+const free = row.free.map(({ from, to }) => [Math.max(0, daysBetween(start, from)), Math.min(7 * WEEKS, daysBetween(start, addDays(to, 1)))] as const).filter(([a, b]) => b > a);
+
+const bars = row.weeks.flatMap((ratio, week) => {
+  if (ratio === undefined) return [];
+  let parts: [number, number][] = [[Math.max(week * 7, Math.min(firstDay, week * 7 + 6)), week * 7 + 7]];
+  for (const [from, to] of free) parts = parts.flatMap(([a, b]): [number, number][] => [[a, Math.min(b, from)], [Math.max(a, to), b]]).filter(([a, b]) => b > a);
+  return parts.map(([a, b]) => ({ x: x(a), width: x(b) - x(a) - (b % 7 ? 0 : 3), y: Math.min(y(ratio), y(1)), height: Math.max(2, Math.abs(y(ratio) - y(1))), more: ratio >= 1, cut: ratio > TOP }));
+});
+const known = row.weeks.map((ratio, week) => ({ ratio, week })).filter((item) => item.ratio !== undefined);
+const change = row.changePct !== undefined && Math.abs(row.changePct) > 10 ? row.changePct : undefined;
+const pattern = `free-${row.model.id.replace(/\W/g, "-")}`;
+const alt = known.map(({ ratio, week }) => t(`Week ${week + 1}: ${ratio!.toFixed(1)} times`, `第${week + 1}周：${ratio!.toFixed(1)} 倍`)).join(t(", ", "，"));
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={alt}>
+  {Array.from({ length: WEEKS - 1 }, (_, i) => <line x1={x((i + 1) * 7) - 1.5} x2={x((i + 1) * 7) - 1.5} y1="0" y2={H} stroke="var(--hair)" stroke-width="1" vector-effect="non-scaling-stroke"></line>)}
+  {bars.map((bar) => (
+    <>
+      <rect x={bar.x} y={bar.y} width={bar.width} height={bar.height} fill={bar.more ? "var(--on)" : "var(--ink)"}></rect>
+      {bar.cut && <rect x={bar.x} y={y(TOP) + 7} width={bar.width} height="4" fill="var(--bg)"></rect>}
+    </>
+  ))}
+  {free.length > 0 && <defs><pattern id={pattern} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="9" fill="var(--on)"></rect></pattern></defs>}
+  {free.map(([a, b]) => <rect x={x(a) + 3} y={y(1.5)} width={Math.max(2, x(b) - x(a) - 6)} height={y(1) - y(1.5)} fill={`url(#${pattern})`} opacity=".6"></rect>)}
+  <line x1="0" x2={W} y1={y(1)} y2={y(1)} stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"></line>
+</svg>
+<div class="lb" aria-hidden="true">
+  {free.map(([a]) => <span style={`left:${(a / (7 * WEEKS)) * 100 + 0.5}%`}>{t("Free", "免费")}</span>)}
+  {change !== undefined && <span style={`left:${((WEEKS - 1) / WEEKS) * 100 + 0.5}%`}>{change < 0 ? t(`Down ${-change}%`, `降了${-change}%`) : t(`Up ${change}%`, `涨了${change}%`)}</span>}
+</div>

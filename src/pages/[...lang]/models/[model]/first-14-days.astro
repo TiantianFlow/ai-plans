@@ -1,0 +1,34 @@
+---
+import LaunchCard from "../../../../components/LaunchCard.astro";
+import Layout from "../../../../components/Layout.astro";
+import { dataDay, index, site } from "../../../../lib/site";
+import { hasLaunchCard, launchRows } from "../../../../lib/site/compute";
+import { modelPaths } from "../../../../lib/site/routes";
+import type { TrackedModel } from "../../../../lib/site/schema";
+import { words, type Lang } from "../../../../lib/site/text";
+
+export const getStaticPaths = modelPaths;
+type Props = { lang: Lang; model: TrackedModel };
+const { lang, model } = Astro.props;
+const { t, date } = words(lang);
+const drawn = hasLaunchCard(model, launchRows(site, index, model), dataDay);
+---
+
+<Layout lang={lang} path={`models/${model.id}/first-14-days/`} nav="models" heading={model.name} tab={{ model: model.id, on: "launch" }}
+  title={t(`${model.name}, first 14 days. AI Plans`, `${model.name} 上线头14天 AI Plans`)}
+  description={t(`Which plans had ${model.name} in its first 14 days, day by day.`, `${model.name} 上线头14天，每天哪些套餐能用。`)}>
+  <Fragment slot="who">{model.launched_on && t(`Launched ${date(model.launched_on)}`, `${date(model.launched_on)}上线`)}</Fragment>
+  <div class="bd flush">
+    <div class="in">
+      {drawn ? (
+        <LaunchCard lang={lang} model={model} title={t("First 14 days", "上线头14天")} />
+      ) : (
+        <p class="none">{model.launched_on
+          ? t(`No data. None of our daily tests ran in the 14 days after ${date(model.launched_on)}.`, `没有数据。${date(model.launched_on)}上线后的14天里，我们还没有每日测试。`)
+          : t("No data yet. We don’t have its launch date.", "暂无数据。还不知道它哪天上线。")}</p>
+      )}
+      {drawn && <p class="nt">{t("Each hole is one day of scheduled tests, never someone’s own use. “By” gives the first day we saw it, so a plan may have had it sooner.", "一个孔代表一天的定时测试，不含任何人的个人使用。“最晚第几天”是我们第一次见到它的日子，实际可能更早。")}</p>}
+      {model.launch_source && <p class="nt"><a href={model.launch_source}>{t("Source for the launch date", "上线日期的来源")}</a></p>}
+    </div>
+  </div>
+</Layout>

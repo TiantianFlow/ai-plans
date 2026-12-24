@@ -1,8 +1,41 @@
 # AI Plans
 
-Static site for public AI plan-access evidence. This repository holds the Pages site and the committed structured data. Collection scripts and later service code live in [TiantianFlow/ai-plans-index](https://github.com/TiantianFlow/ai-plans-index).
+Static site that shows which AI coding plan has which model, how much of each model a plan gives, and how that changes. English is at the root and Simplified Chinese is under `/zh/`.
+
+This repository holds the Pages site and the committed structured data. Collection scripts and later service code live in [TiantianFlow/ai-plans-index](https://github.com/TiantianFlow/ai-plans-index).
 
 The site only reads public JSON committed here. Builds do not fetch a live URL, use an online account, run Magpie, or search the live web.
+
+## Pages
+
+| Address | What it shows |
+| --- | --- |
+| `/` | The models we follow |
+| `/models/<model>/` | Who has the model, by tier and by first or third party. Failed calls are not shown here |
+| `/models/<model>/value/` | Plans ranked by how much of that model $1 buys, inside one price range |
+| `/models/<model>/first-14-days/` | A punched card of the model's first 14 days |
+| `/plans/` and `/plans/<plan>/` | A plan's models next to the best other plan at a similar price |
+| `/plans/<plan>/whole/` | The same, next to the other plan that holds the most, whatever it costs |
+| `/launches/` | Punched cards for recent launches |
+| `/evidence/` | Every record in `public-data.json`, in English. This was the home page before |
+
+## Updating the data
+
+Edit data files only. No page holds a sentence that says which plan is good, and nobody has to remember to change one. Rankings, multiples, changes, counts, late days and "Data updated" are all worked out when the site is built (`src/lib/site/compute.ts`).
+
+The reason: data changes often, and a hand-written conclusion goes stale without anyone noticing. If a sentence that depends on data ever has to be written by hand, add updating it as a step in the `ai-plans-index` skill.
+
+| To change | Edit |
+| --- | --- |
+| Test records | Replace `data/public-data.json` with a new `ai-plans-index` export |
+| Prices, allowances, or which tier has a model | `data/site/products/<product>.json` |
+| Which models have pages, their launch dates and spellings | `data/site/models.json` |
+| Price range limits | `data/site/price-ranges.json` |
+| Weekly speed readings | `data/site/speed.json` |
+
+Prices and allowances live in `data/site/` because an export replaces `public-data.json` whole, and would delete them. [`data/site/README.md`](data/site/README.md) has the steps and every field.
+
+After an edit, run `npm run validate`, `npm test` and `npm run build`.
 
 ## Data format
 
@@ -47,9 +80,9 @@ Evidence plan targeting is one of:
 
 Evidence `checked_on` is `YYYY-MM-DD` or an RFC 3339 timestamp with a timezone. A confirmed result is any result other than `untested`, `unconfirmed`, and `unknown`. Confirmed records need `source_url` or `source_record_id`.
 
-Production data lives in `data/public-data.json`. That file is the published export copied from `ai-plans-index`. The default validate, build, and preview all read this committed file. The page lists model, product or plan, tier or unknown, entry, result, source, and checked date. Model names use one canonical spelling: lowercase, hyphen-separated, version with a dot, family before version, for example `claude-sonnet-5.5`. Spelling variants of the same model share that name. Effort, size, and other distinct model names stay separate. Choose a model from the combo box, which lists canonical names and filters as you type. A choice also matches evidence that originally used an alias of that model. Filter by product, result, and entry.
+Production data lives in `data/public-data.json`. That file is the published export copied from `ai-plans-index`. The default validate, build, and preview all read this committed file, and `data/site/` beside it. The evidence page lists model, product or plan, tier or unknown, entry, result, source, and checked date. Model names use one canonical spelling: lowercase, hyphen-separated, version with a dot, family before version, for example `claude-sonnet-5.5`. Spelling variants of the same model share that name. Effort, size, and other distinct model names stay separate. Choose a model from the combo box, which lists canonical names and filters as you type. A choice also matches evidence that originally used an alias of that model. Filter by product, result, and entry.
 
-The lookup page also lists plan quota from the committed JSON. When a plan has a quota record, the page shows the amount, unit, window, source, and observed time. When a plan has no quota record, the page says the allowance is not recorded. An omitted amount is shown as unknown, never as zero. Equivalent tokens and API price stay off the page.
+The evidence page also lists plan quota from the committed JSON. When a plan has a quota record, the page shows the amount, unit, window, source, and observed time. When a plan has no quota record, the page says the allowance is not recorded. An omitted amount is shown as unknown, never as zero.
 
 Test fixtures live in `fixtures/`. They are **test data**, not production records. Build the demo fixture with:
 
@@ -90,7 +123,7 @@ AI_PLANS_DATA=data npm run validate
 npm run validate -- fixtures/demo
 ```
 
-Validation fails on duplicate IDs, broken references, unreadable times, sensitive fields, and confirmed records with no source. The error names the file.
+This checks the export and the `site` folder beside it. Validation fails on duplicate IDs, broken references, unreadable times, sensitive fields, and confirmed records with no source. The error names the file.
 
 ## Test
 
@@ -112,10 +145,14 @@ This validates the committed production dataset, then writes static HTML to `dis
 npm run preview
 ```
 
-Then open the printed local URL. Preview serves the last build. Use the model combo box and the product, result, and entry filters to look up evidence. The plan quota section lists each plan version. Filter choices are kept in the page URL.
+Then open the printed local URL. Preview serves the last build. On `/evidence/`, use the model combo box and the product, result, and entry filters to look up evidence. The plan quota section lists each plan version. Filter choices are kept in the page URL.
 
 For a GitHub Pages project subpath, set `BASE_PATH` before build, for example `BASE_PATH=/ai-plans/`.
 
 ## Deploy
 
-The build output in `dist/` is static and can be published to GitHub Pages or any static host. This task does not turn Pages on.
+The build output in `dist/` is static and can be published to GitHub Pages or any static host. `.github/workflows/pages.yml` builds and deploys every push to `main`.
+
+## Fonts
+
+Barlow, Barlow Semi Condensed and Noto Sans SC are served from `public/fonts/`, so readers make no request to another site. All three are under the SIL Open Font License, and the license texts are in the same folder. Noto Sans SC is split by character range: a browser only fetches the ranges a page uses, and new Chinese text needs no font change.

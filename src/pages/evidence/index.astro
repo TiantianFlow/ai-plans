@@ -1,14 +1,14 @@
 ---
-import { loadSiteCatalog } from "../lib/dataset";
-import { buildEvidenceRows } from "../lib/display";
-import { uniqueSorted } from "../lib/lookup";
-import { matchingPlans } from "../lib/match";
-import { aliasesForCanonical, uniqueCanonicalNames } from "../lib/models";
+import { loadSiteCatalog } from "../../lib/dataset";
+import { buildEvidenceRows } from "../../lib/display";
+import { uniqueSorted } from "../../lib/lookup";
+import { matchingPlans } from "../../lib/match";
+import { aliasesForCanonical, uniqueCanonicalNames } from "../../lib/models";
 import {
   ALLOWANCE_NOT_RECORDED,
   buildPlanQuotaViews,
-} from "../lib/quota";
-import "../styles/global.css";
+} from "../../lib/quota";
+import "../../styles/global.css";
 
 const catalog = loadSiteCatalog();
 const products = new Map(catalog.products.map((item) => [item.id, item]));
@@ -57,6 +57,7 @@ const planQuotas = buildPlanQuotaViews(
   <body>
     <main>
       <header class="page-header">
+        <p><a href={import.meta.env.BASE_URL}>AI Plans home</a></p>
         <h1>AI Plans evidence</h1>
         <p>
           Look up a model, product, result, or entry. Each row keeps the plan or
@@ -317,8 +318,8 @@ const planQuotas = buildPlanQuotaViews(
         resolveSelectedModel,
         rowMatches,
         type LookupFilters,
-      } from "../lib/lookup";
-      import { nameMatchesQuery } from "../lib/models";
+      } from "../../lib/lookup";
+      import { nameMatchesQuery } from "../../lib/models";
 
       const form = document.querySelector<HTMLFormElement>("#lookup-form");
       const queryInput = document.querySelector<HTMLInputElement>("#filter-query");

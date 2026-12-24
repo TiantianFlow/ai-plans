@@ -7,10 +7,19 @@ Collection scripts and later service code belong in [TiantianFlow/ai-plans-index
 ## Where data lives
 
 - Production dataset: `data/public-data.json`
+- Prices, allowances, tiers, tracked models, price ranges and speed: `data/site/`, edited by hand from official pages. See `data/site/README.md`
 - Test fixtures: `fixtures/` (never copy fixture rows into `data/`)
 - Format: JSON, same shape as the index export, documented in `README.md`
 
 `data/public-data.json` is the published production export copied from `ai-plans-index`. The default build reads that committed file. Do not invent plan tiers. When a published row has no `plan_version` and `tier_scope` is `"unknown"`, keep that unknown state. Do not invent quota amounts. When a plan has no quota record, leave that allowance unrecorded.
+
+## No hand-written conclusions
+
+Pages never say in fixed text which plan is good value, how many plans have a model, or how something changed. `src/lib/site/compute.ts` works all of that out at build time. The reason: data changes, and a hand-written sentence gets forgotten and misleads readers. Text on a page may explain how a number is worked out or read. If a sentence that depends on data must be written by hand, updating it becomes a step in the `ai-plans-index` skill.
+
+Where a value is not published or recorded, leave it out of the data. The page then says there is no data yet. Never fill in a sample.
+
+Marks for a single day come only from scheduled tests (`source_record_id` starting `probe-`). Other calls only give a "by" date.
 
 ## How to append a record
 

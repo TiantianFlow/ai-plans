@@ -1,0 +1,21 @@
+---
+import { current } from "../lib/site/compute";
+import type { SiteProduct } from "../lib/site/schema";
+import { words, type Lang } from "../lib/site/text";
+
+type Props = { lang: Lang; products: SiteProduct[] };
+const { lang, products } = Astro.props;
+const { t, date } = words(lang);
+---
+
+{products.length > 0 && (
+  <p class="src">
+    <b>{t("Sources", "来源")}</b>
+    {products.map((product) => (
+      <span>
+        <a href={current(product).sources[0]}>{t(`${product.name}’s own page`, `${product.name} 官网`)}</a>{" "}
+        {t(`checked ${date(current(product).checked_on)}`, `${date(current(product).checked_on)}核对`)}
+      </span>
+    ))}
+  </p>
+)}

@@ -1,0 +1,134 @@
+---
+import { dataDay, index, site } from "../lib/site";
+import { countDays, includes, planRows, rangeOf, speedWeeks, WEEKS, type CompareMode, type DayMark, type PlanModelRow, type PlanRef } from "../lib/site/compute";
+import { addDays } from "../lib/site/dates";
+import { money, url, words, type Lang } from "../lib/site/text";
+import CompareChart from "./CompareChart.astro";
+import Layout from "./Layout.astro";
+import PunchCard from "./PunchCard.astro";
+import Sources from "./Sources.astro";
+
+type Props = { lang: Lang; ref: PlanRef; mode: CompareMode };
+const { lang, ref, mode } = Astro.props;
+const { t, date, range, list } = words(lang);
+const whole = mode === "whole";
+const home = `plans/${ref.key}/`;
+const band = range(rangeOf(ref.price, site.limits));
+const rows = planRows(site, ref, mode, dataDay, (model) => index.forModel(model));
+const missing = site.models.filter((model) => !includes(ref, model.id)).map((model) => model.name);
+const start = addDays(dataDay, -7 * WEEKS);
+const compared = rows.filter((row) => row.ratio !== undefined);
+const drawn = compared.length > 0;
+const name = ref.product.name;
+
+const label = (row: PlanModelRow) => {
+  if (row.ratio !== undefined) return "";
+  if (!row.allowance) return t(`${name} states no dollar allowance, so there is nothing to compare yet`, `${name} 没有公布美元额度，暂时没法比`);
+  if (row.silent.length) {
+    const names = [...new Set(row.silent.map((item) => item.name))].slice(0, 2);
+    return t(`No data yet. ${list(names)} ${names.length > 1 ? "have" : "has"} it but ${names.length > 1 ? "state" : "states"} no allowance`, `暂无数据。${list(names)} 也有它，但没公布额度`);
+  }
+  return whole ? t("No other plan we follow has it", "我们收录的别家都没有它") : t("No other plan we follow has it at this price", "这个价位，我们收录的别家都没有它");
+};
+
+const speeds = rows.map((row) => ({ model: row.model, weeks: speedWeeks(site, ref.product.id, row.model.id, dataDay) })).filter((item) => item.weeks.some(Boolean));
+const fastest = Math.max(...speeds.flatMap((item) => item.weeks.map((week) => week?.tokens_per_second ?? 0)), 1);
+const slowest = Math.max(...speeds.flatMap((item) => item.weeks.map((week) => week?.first_token_seconds ?? 0)), 0.1);
+
+const days = index.testDays(ref.product.id, site.models);
+const card = rows.map((row) => {
+  const tests = index.forModel(row.model).find((item) => item.id === ref.product.id)?.tests;
+  const launch = row.model.launched_on ?? "";
+  const marks = days.map((day): DayMark => tests?.get(day) ?? (day < launch ? "ahead" : "untested"));
+  return { row, marks, count: countDays(marks) };
+}).filter((item) => item.count.tried > 0);
+---
+
+<Layout lang={lang} path={whole ? `${home}whole/` : home} nav="plans" heading={ref.product.name}
+  title={t(`${ref.name}, ${money(ref.price)} a month. AI Plans`, `${ref.name}，每月 ${money(ref.price)} AI Plans`)}
+  description={t(`How much of each model ${ref.name} gives in a month, next to other plans.`, `${ref.name} 每个模型一个月给多少用量，和别家比一比。`)}>
+  <Fragment slot="who">{!ref.product.maker && <span class="pt">{t("Third party", "第三方")}</span>}<span>{t(`${ref.plan.name}, ${money(ref.price)} a month`, `${ref.plan.name}，每月 ${money(ref.price)}`)}</span></Fragment>
+  <div class="in">
+    <div class="sec k first">
+      <h2>{t("What each model is worth here", "每个模型在这里值多少")}</h2>
+      <div class="sw">
+        <a href={url(lang, home)} aria-current={whole ? undefined : "page"}>{t(`Similar price, ${band.replace(/^[UO]/, (c) => c.toLowerCase())}`, `同价位 ${band}`)}</a>
+        <a href={url(lang, `${home}whole/`)} aria-current={whole ? "page" : undefined}>{t("Whole plan", "整个套餐")}</a>
+      </div>
+    </div>
+    <p class="ex">{whole
+      ? t(`The black line is the other plan that holds the most of that model in a month, whatever it costs. Blue above it means ${name} holds more. Plans that state no allowance can’t be compared.`, `黑线是一个月里这个模型给得最多的另一家套餐，不管它卖多少钱。蓝柱在线上，说明 ${name} 给得更多。没公布额度的套餐没法比。`)
+      : t(`The black line is the best other plan at a similar price. Blue above it means ${name} gives more for each dollar. Plans that state no allowance can’t be compared.`, `黑线是价格相近的套餐里，每一美元换到最多的另一家。蓝柱在线上，说明在 ${name} 换到的更多。没公布额度的套餐没法比。`)}</p>
+    <div class="row hx" aria-hidden="true">
+      <div class="n"></div>
+      <div class="ax">{drawn && Array.from({ length: WEEKS }, (_, i) => <span>{date(addDays(start, i * 7))}</span>)}</div>
+      <div class="v">{t("Compared with", "和它比")}</div>
+      <div class="v">{t("A month, at API price", "每月用量")}</div>
+    </div>
+    <div class="rule"></div>
+    {rows.map((row) => (
+      <div class:list={["row", { slim: row.ratio === undefined }]}>
+        <div class="n"><a href={url(lang, `models/${row.model.id}/value/`)}>{row.model.name}</a>{row.firstWorked && ref.product.maker !== row.model.maker && <small>{t(`Seen since ${date(row.firstWorked)}`, `首次见到：${date(row.firstWorked)}`)}</small>}</div>
+        <div class="g">{row.ratio === undefined ? <p class="lbl">{label(row)}</p> : <CompareChart lang={lang} row={row} start={start} />}</div>
+        <div class="v m">{row.ratio === undefined ? "–" : t(`${row.ratio.toFixed(1)}×`, `${row.ratio.toFixed(1)} 倍`)}<small>{row.ratio !== undefined && row.against ? `${row.against.name}${row.errorPct ? t(`, ±${row.errorPct}%`, `，±${row.errorPct}%`) : ""}` : t("Not compared", "不比较")}</small></div>
+        <div class="v d">{row.allowance ? money(row.allowance.usd) : <span class="nodata">{t("No data yet", "暂无数据")}</span>}{row.allowance && <small class="mo">{t("a month, at API price", "每月用量，按 API 官方价")}</small>}</div>
+      </div>
+    ))}
+    {rows.length === 0 && <p class="none">{t("It has none of the models we follow.", "我们收录的模型它都没有。")}</p>}
+    {drawn && (
+      <div class="ky">
+        <span><i style="background:var(--on)"></i>{t("More than the plan named at the right", "比右边那家多")}</span>
+        <span><i style="background:var(--ink)"></i>{t("Less", "比它少")}</span>
+        {rows.some((row) => row.free.length) && <span><i style="background:repeating-linear-gradient(135deg,var(--on) 0 3px,var(--bg) 3px 7px)"></i>{t("Free, so not counted", "免费时段，不计入")}</span>}
+        {rows.some((row) => row.weeks.some((n) => (n ?? 0) > 1.74)) && <span><i style="background:linear-gradient(var(--on) 3px,var(--bg) 3px 6px,var(--on) 6px)"></i>{t("Too tall to draw in full", "太高，截断了")}</span>}
+        <span>{t("One reading a week. Blank: no reading yet", "每周一个读数。空白：还没有读数")}</span>
+      </div>
+    )}
+    <p class="ex end">
+      {t("Dollars are what you get if you use only that model. Don’t compare them between models, because each maker sets its own API price.", "美元用量是整个月只用这一个模型时的量。不同模型的美元数不能互相比，因为各家 API 定价不同。")}
+      {missing.length > 0 && rows.length > 0 && <><br />{t(`Not listed for this plan: ${list(missing)}.`, `官网没有列在这一档的：${list(missing)}。`)}</>}
+    </p>
+    <section>
+      <div class="sec"><h2>{t("Speed", "速度")}</h2><p>{t("Weekly medians, the latest in full color. Ping is taken off the wait for the first token.", "每周中位数，最近一周是深色。首 token 等待时间已扣除 ping。")}</p></div>
+      {speeds.length === 0 && <p class="none">{t("No data yet.", "暂无数据。")}</p>}
+      {speeds.length > 0 && (
+        <div class="sp">
+          {speeds.map(({ model, weeks }) => {
+            const now = weeks.findLast(Boolean)!;
+            return (
+              <div>
+                <b>{model.name}</b>
+                <div><p>{Math.round(now.tokens_per_second)} <small>{t("tokens a second", "token/秒")}</small></p><div class="sl on">{weeks.map((week) => <i style={`height:${((week?.tokens_per_second ?? 0) / fastest) * 100}%`}></i>)}</div></div>
+                <div><p>{now.first_token_seconds.toFixed(1)} {t("s", "秒")} <small>{t("to first token", "出首 token")}</small></p><div class="sl">{weeks.map((week) => <i style={`height:${((week?.first_token_seconds ?? 0) / slowest) * 100}%`}></i>)}</div></div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  </div>
+  <div class="bd">
+    <div class="in">
+      <div class="hd"><h2>{t("Does it answer every day?", "每天都能用吗？")}</h2><p>{t("One scheduled test run a day. This never shows on a model’s availability page.", "每天定时测一轮。这些结果不会出现在模型的“谁家有”页面。")}</p></div>
+      {card.length === 0 && <p class="none">{t("No data yet. We don’t test this product daily.", "暂无数据。这家还没有每日测试。")}</p>}
+      {card.length > 0 && (
+        <PunchCard
+          lang={lang}
+          title={name}
+          empty={t("before launch", "还没上线")}
+          note={t(`Daily tests, ${date(days[0])} to ${date(days.at(-1)!)}. Tier not recorded`, `每日测试，${date(days[0])}至${date(days.at(-1)!)}，未记录档位`)}
+          heads={days.map((day) => ({ top: String(Number(day.slice(8))) }))}
+          blanks={days.map((day) => String(Number(day.slice(8))))}
+          rows={card.map(({ row, marks, count }) => ({
+            name: row.model.name,
+            note: row.model.launched_on && row.model.launched_on > days[0] ? t(`Launched ${date(row.model.launched_on)}`, `${date(row.model.launched_on)}上线`) : undefined,
+            marks,
+            result: count.worked === count.tried ? t("Every day", "天天能用") : t(`${count.worked} of ${count.tried} days`, `${count.tried}天里${count.worked}天`),
+            detail: count.partly ? t(`${count.partly} more partly`, `另有${count.partly}天时好时坏`) : undefined,
+          }))}
+        />
+      )}
+    </div>
+  </div>
+  <div class="in"><Sources lang={lang} products={site.products.filter((item) => item.id === ref.product.id || rows.some((row) => row.against?.product.id === item.id))} /></div>
+</Layout>

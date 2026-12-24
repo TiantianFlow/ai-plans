@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { ValidationError } from "../src/lib/errors";
 import { resolveDataPath } from "../src/lib/paths";
+import { loadSiteData } from "../src/lib/site/load";
 import { loadAndValidate } from "../src/lib/validate";
 
 const argPath = process.argv[2];
@@ -18,6 +19,12 @@ try {
   ];
   console.log(`Validated ${dataPath}`);
   console.log(counts.join(", "));
+  const site = loadSiteData(catalog.path, {
+    fixture: catalog.fixture,
+    indexProducts: catalog.products.map((item) => item.id),
+  });
+  const plans = site.products.flatMap((item) => item.snapshots[item.snapshots.length - 1].plans);
+  console.log(`Site data: ${site.products.length} products, ${plans.length} plans, ${site.models.length} models`);
 } catch (error) {
   if (error instanceof ValidationError) {
     console.error(`Validation failed for ${dataPath}`);

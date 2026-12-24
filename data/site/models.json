@@ -1,0 +1,79 @@
+[
+  {
+    "id": "gpt-6.3-astra",
+    "name": "GPT-6.3 Astra",
+    "maker": "OpenAI",
+    "maker_zh": "OpenAI",
+    "launched_on": "2026-12-11",
+    "launch_source": "https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/",
+    "index_names": [
+      "gpt-6.3-astra",
+      "gpt-6.3-astra-low",
+      "gpt-6.3-astra-medium",
+      "gpt-6.3-astra-high",
+      "gpt-6.3-astra-xhigh",
+      "gpt-6.3-astra-max"
+    ]
+  },
+  {
+    "id": "kimi-k3.2-flash",
+    "name": "Kimi K3.2 Flash",
+    "maker": "Moonshot AI",
+    "maker_zh": "月之暗面",
+    "launched_on": "2026-12-22",
+    "launch_source": "https://siliconangle.com/2026/12/22/moonshot-launches-kimi-k3-2-flash-the-companys-first-small-model-for-everyday-work",
+    "index_names": [
+      "kimi-k3.2-flash",
+      "k3.2-flash"
+    ]
+  },
+  {
+    "id": "kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "maker": "Moonshot AI",
+    "maker_zh": "月之暗面",
+    "launched_on": "2026-10-23",
+    "launch_source": "https://unite.ai/moonshot-ai-releases-kimi-k3-1-pro-first-model-in-new-k3-1-series",
+    "index_names": [
+      "kimi-k3.1-pro",
+      "k3.1-pro",
+      "kimi-k3.1-pro-fireworks"
+    ]
+  },
+  {
+    "id": "minimax-m4",
+    "name": "MiniMax M4",
+    "maker": "MiniMax",
+    "maker_zh": "MiniMax",
+    "launched_on": "2026-12-03",
+    "launch_source": "https://betanews.com/article/minimax-m4-model-api-launch/",
+    "index_names": [
+      "minimax-m4"
+    ]
+  },
+  {
+    "id": "glm-5.4",
+    "name": "GLM 5.4",
+    "maker": "Z.ai",
+    "maker_zh": "智谱",
+    "launched_on": "2026-11-23",
+    "launch_source": "https://runtimewire.com/article/z-ai-launches-glm-5-4-in-its-coding-plan-with-vision-and-50-more-weekly-quota",
+    "index_names": [
+      "glm-5.4"
+    ]
+  },
+  {
+    "id": "deepseek-v4.1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "maker": "DeepSeek",
+    "maker_zh": "DeepSeek",
+    "launched_on": "2026-09-10",
+    "launch_source": "https://deepseek.com/en/news/deepseek-v4-1-flash/",
+    "index_names": [
+      "deepseek-v4.1-flash",
+      "deepseek-v4.1-flash-1017",
+      "deepseek-v4.1-flash-1214",
+      "deepseek-v4.1-flash-fireworks"
+    ]
+  }
+]

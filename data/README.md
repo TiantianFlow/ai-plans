@@ -1,5 +1,7 @@
 # Production data
 
+`site/` holds what official pages say: prices, allowances, tiers and tracked models. It is edited by hand and kept apart because an export replaces `public-data.json` whole. See [`site/README.md`](site/README.md).
+
 `public-data.json` is the public dataset the site reads. It uses the same JSON shape as the `ai-plans-index` export.
 
 This file is the published production export copied into this repository. The static build reads the committed file. It does not fetch a live URL at build time.

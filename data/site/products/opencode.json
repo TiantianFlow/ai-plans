@@ -1,0 +1,84 @@
+{
+  "id": "opencode",
+  "name": "OpenCode",
+  "maker": null,
+  "index_product": null,
+  "snapshots": [
+    {
+      "first_seen": "2026-12-24",
+      "checked_on": "2026-12-24",
+      "sources": [
+        "https://opencode.ai/console/go"
+      ],
+      "plans": [
+        {
+          "id": "go",
+          "name": "Go",
+          "price_usd": 10
+        },
+        {
+          "id": "plus",
+          "name": "Go Plus",
+          "price_usd": 40
+        }
+      ],
+      "models": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "plans": [
+            "go",
+            "plus"
+          ],
+          "monthly_usd": {
+            "go": 100,
+            "plus": 200
+          }
+        },
+        {
+          "model": "kimi-k3.1-pro",
+          "plans": [
+            "go",
+            "plus"
+          ],
+          "monthly_usd": {
+            "go": 60,
+            "plus": 120
+          }
+        },
+        {
+          "model": "kimi-k3.2-flash",
+          "plans": [
+            "go",
+            "plus"
+          ],
+          "monthly_usd": {
+            "go": 15,
+            "plus": 60
+          }
+        },
+        {
+          "model": "minimax-m4",
+          "plans": [
+            "go",
+            "plus"
+          ],
+          "monthly_usd": {
+            "go": 15,
+            "plus": 60
+          }
+        },
+        {
+          "model": "glm-5.4",
+          "plans": [
+            "go",
+            "plus"
+          ],
+          "monthly_usd": {
+            "go": 15,
+            "plus": 60
+          }
+        }
+      ]
+    }
+  ]
+}

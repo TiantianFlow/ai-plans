@@ -1,0 +1,53 @@
+{
+  "id": "chatgpt",
+  "name": "ChatGPT",
+  "maker": "OpenAI",
+  "index_product": "product-chatgpt-codex",
+  "snapshots": [
+    {
+      "first_seen": "2026-12-24",
+      "checked_on": "2026-12-24",
+      "sources": [
+        "https://learn.chatgpt.com/docs/pricing"
+      ],
+      "plans": [
+        {
+          "id": "go",
+          "name": "Go",
+          "price_usd": 8
+        },
+        {
+          "id": "plus",
+          "name": "Plus",
+          "price_usd": 20
+        },
+        {
+          "id": "pro-100",
+          "name": "Pro $100",
+          "price_usd": 100
+        },
+        {
+          "id": "pro-200",
+          "name": "Pro $200",
+          "price_usd": 200
+        },
+        {
+          "id": "pro-500",
+          "name": "Pro $500",
+          "price_usd": 500
+        }
+      ],
+      "models": [
+        {
+          "model": "gpt-6.3-astra",
+          "plans": [
+            "plus",
+            "pro-100",
+            "pro-200",
+            "pro-500"
+          ]
+        }
+      ]
+    }
+  ]
+}

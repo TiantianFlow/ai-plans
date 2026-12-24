@@ -1,0 +1,78 @@
+{
+  "id": "kimi",
+  "name": "Kimi",
+  "maker": "Moonshot AI",
+  "index_product": "product-kimi-code",
+  "snapshots": [
+    {
+      "first_seen": "2026-12-24",
+      "checked_on": "2026-12-24",
+      "sources": [
+        "https://www.kimi.ai/help/membership/membership-pricing",
+        "https://www.kimi.ai/help/kimi-code/models"
+      ],
+      "plans": [
+        {
+          "id": "plus",
+          "name": "Plus",
+          "price_usd": 19
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "price_usd": 39
+        },
+        {
+          "id": "max",
+          "name": "Max",
+          "price_usd": 99
+        },
+        {
+          "id": "ultra",
+          "name": "Ultra",
+          "price_usd": 199
+        },
+        {
+          "id": "andante",
+          "name": "Andante",
+          "legacy": true
+        },
+        {
+          "id": "moderato",
+          "name": "Moderato",
+          "legacy": true
+        },
+        {
+          "id": "allegretto",
+          "name": "Allegretto",
+          "legacy": true
+        },
+        {
+          "id": "allegro",
+          "name": "Allegro",
+          "legacy": true
+        },
+        {
+          "id": "vivace",
+          "name": "Vivace",
+          "legacy": true
+        }
+      ],
+      "models": [
+        {
+          "model": "kimi-k3.1-pro",
+          "plans": [
+            "plus",
+            "pro",
+            "max",
+            "ultra",
+            "moderato",
+            "allegretto",
+            "allegro",
+            "vivace"
+          ]
+        }
+      ]
+    }
+  ]
+}
