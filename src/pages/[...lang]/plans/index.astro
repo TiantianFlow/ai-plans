@@ -1,0 +1,41 @@
+---
+import Layout from "../../../components/Layout.astro";
+import Sources from "../../../components/Sources.astro";
+import { site } from "../../../lib/site";
+import { includes, planRefs, priceRanges } from "../../../lib/site/compute";
+import { langPaths, money, url, words, type Lang } from "../../../lib/site/text";
+
+export const getStaticPaths = langPaths;
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const { t, range, list } = words(lang);
+const refs = planRefs(site).sort((a, b) => a.price - b.price || a.name.localeCompare(b.name));
+const groups = priceRanges(site.limits).map((item) => ({ item, plans: refs.filter((ref) => ref.price >= item.from && ref.price < item.to) })).filter((group) => group.plans.length);
+---
+
+<Layout lang={lang} path="plans/" nav="plans" heading={t("Plans", "套餐")}
+  title={t("AI coding plans by price. AI Plans", "AI 编程套餐，按价格排 AI Plans")}
+  description={t("AI coding plans grouped by monthly price, with the models each one has.", "AI 编程套餐按月费分组，列出各自有哪些模型。")}>
+  <div class="in">
+    {groups.length === 0 && <p class="none">{t("No data yet.", "暂无数据。")}</p>}
+    {groups.map(({ item, plans }) => (
+      <section class="rg">
+        <h2 class="pr">{range(item)}<small>{t("a month", "每月")}</small></h2>
+        <div>
+          {plans.map((ref) => {
+            const models = site.models.filter((model) => includes(ref, model.id)).map((model) => model.name);
+            return (
+              <div class="pl">
+                <div class="n"><a href={url(lang, `plans/${ref.key}/`)}>{ref.name}</a></div>
+                <p>{models.length ? list(models) : t("None of the models we follow", "我们收录的模型它都没有")}</p>
+                <div class="q">{money(ref.price)}</div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+    {groups.length > 0 && <p class="ex end">{t(`US dollars, billed monthly, before tax. Only the ${site.models.length} models we follow are named.`, `美元月付价，不含税。只列出我们收录的 ${site.models.length} 个模型。`)}</p>}
+    <Sources lang={lang} products={site.products} />
+  </div>
+</Layout>

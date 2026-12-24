@@ -1,0 +1,92 @@
+---
+import "../styles/site.css";
+import { dataDay, fixture, site } from "../lib/site";
+import { planRefs } from "../lib/site/compute";
+import { url, words, type Lang } from "../lib/site/text";
+
+type Props = {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** This page's address without the language part. */
+  path: string;
+  nav: "models" | "plans" | "launches";
+  heading: string;
+  tab?: { model: string; on: "availability" | "value" | "launch" };
+};
+
+const { lang, title, description, path, nav, heading, tab } = Astro.props;
+const { t, date, zh } = words(lang);
+const other: Lang = zh ? "en" : "zh";
+const base = url("en");
+const links = [
+  { id: "models", label: t("Models", "模型"), href: url(lang) },
+  { id: "plans", label: t("Plans", "套餐"), href: url(lang, "plans/") },
+  { id: "launches", label: t("Launches", "新上线"), href: url(lang, "launches/") },
+];
+const tabs = tab && [
+  { id: "availability", label: t("Who has it", "谁家有"), href: url(lang, `models/${tab.model}/`) },
+  { id: "value", label: t("Value", "性价比"), href: url(lang, `models/${tab.model}/value/`) },
+  { id: "launch", label: t("First 14 days", "上线头14天"), href: url(lang, `models/${tab.model}/first-14-days/`) },
+];
+const places = [
+  ...site.models.map((item) => ({ name: item.name, href: url(lang, `models/${item.id}/`) })),
+  ...planRefs(site).map((item) => ({ name: item.name, href: url(lang, `plans/${item.key}/`) })),
+];
+---
+
+<!doctype html>
+<html lang={zh ? "zh-CN" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="alternate" hreflang="en" href={url("en", path)} />
+    <link rel="alternate" hreflang="zh-CN" href={url("zh", path)} />
+    <link rel="stylesheet" href={`${base}fonts/${zh ? "zh" : "latin"}.css`} />
+  </head>
+  <body class:list={{ zh }}>
+    <header>
+      <div class="in">
+        <div class="bar">
+          <a class="logo" href={url(lang)}>
+            <svg viewBox="0 0 46 16" aria-hidden="true"><rect width="30" height="16" rx="8" fill="currentColor"></rect><circle cx="39" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="2.4"></circle></svg>AI Plans
+          </a>
+          <form class="find" role="search">
+            <input type="search" list="places" autocomplete="off" aria-label={t("Find a model or a plan", "搜模型或套餐")} placeholder={t("Find a model or a plan", "搜模型或套餐")} />
+            <datalist id="places">{places.map((item) => <option value={item.name} data-href={item.href} />)}</datalist>
+          </form>
+          <nav aria-label={t("Main", "主导航")}>
+            {links.map((item) => <a href={item.href} aria-current={item.id === nav ? "page" : undefined}>{item.label}</a>)}
+          </nav>
+          <a class="ln" href={url(other, path)} lang={zh ? "en" : "zh-CN"} hreflang={zh ? "en" : "zh-CN"}>{t("中文", "English")}</a>
+        </div>
+        <h1>{heading}</h1>
+        <div class="ans"><p>{t(`Data updated ${date(dataDay)}`, `数据更新于${date(dataDay)}`)}</p><div class="who"><slot name="who" /></div></div>
+        {tabs && <nav class="tabs" aria-label={heading}>{tabs.map((item) => <a href={item.href} aria-current={item.id === tab.on ? "page" : undefined}>{item.label}</a>)}</nav>}
+      </div>
+    </header>
+    {fixture && <p class="fixture"><span class="in">{t("Test data. Not real plans.", "测试数据，不是真实套餐。")}</span></p>}
+    <main><slot /></main>
+    <footer><div class="in"><a href={`${base}evidence/`}>{t("All test records", "全部测试记录（英文）")}</a><a href="https://github.com/TiantianFlow/ai-plans">GitHub</a></div></footer>
+    <script>
+      const form = document.querySelector<HTMLFormElement>(".find");
+      const input = form?.querySelector("input");
+      const options = [...document.querySelectorAll<HTMLOptionElement>("#places option")];
+      const go = (option?: HTMLOptionElement) => {
+        if (option?.dataset.href) location.href = option.dataset.href;
+      };
+      const exact = () => options.find((item) => item.value.toLowerCase() === input?.value.trim().toLowerCase());
+      input?.addEventListener("input", (event) => {
+        // Picking from the list replaces the text in one go. Typing does not, so it never jumps mid-word.
+        if (!(event instanceof InputEvent) || event.inputType === "insertReplacementText") go(exact());
+      });
+      form?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = input?.value.trim().toLowerCase();
+        if (text) go(exact() ?? options.find((item) => item.value.toLowerCase().includes(text)));
+      });
+    </script>
+  </body>
+</html>

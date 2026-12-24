@@ -1,0 +1,91 @@
+---
+import Layout from "../../../../components/Layout.astro";
+import Sources from "../../../../components/Sources.astro";
+import { site } from "../../../../lib/site";
+import { axisTicks, rankPlans, type RankedPlan } from "../../../../lib/site/compute";
+import { modelPaths } from "../../../../lib/site/routes";
+import type { TrackedModel } from "../../../../lib/site/schema";
+import { money, url, words, type Lang } from "../../../../lib/site/text";
+
+export const getStaticPaths = modelPaths;
+type Props = { lang: Lang; model: TrackedModel };
+const { lang, model } = Astro.props;
+const { t, range, spaced } = words(lang);
+
+const ranges = rankPlans(site, model);
+const rows = ranges.flatMap((item) => item.plans);
+const top = Math.max(0, ...rows.map((row) => (row.perDollar ?? 0) * (1 + (row.allowance?.errorPct ?? 0) / 100)));
+const max = top * 1.04 || 1;
+const ticks = axisTicks(top);
+const width = (value: number) => (value / max) * 100;
+const estimated = rows.some((row) => row.allowance?.errorPct);
+const silent = rows.some((row) => !row.allowance);
+const note = (row: RankedPlan, known: number, size: number) =>
+  !row.allowance
+    ? t("States no dollar allowance", "没有公布美元额度")
+    : known === 1
+      ? size === 1
+        ? t("Only plan in this range, not ranked", "这个价位只有它，不排名")
+        : t("Only allowance known here, not ranked", "这个价位只知道它的用量，不排名")
+      : "";
+---
+
+<Layout lang={lang} path={`models/${model.id}/value/`} nav="models" heading={model.name} tab={{ model: model.id, on: "value" }}
+  title={t(`${model.name} value by plan. AI Plans`, `${model.name} 各套餐性价比 AI Plans`)}
+  description={t(`How much ${model.name} each dollar buys, in plans of a similar price.`, `价格相近的套餐里，每一美元能换多少 ${model.name}。`)}>
+  <Fragment slot="who">{t(`Made by ${model.maker}`, `${spaced(model.maker_zh)}出品`)}</Fragment>
+  <div class="in">
+    <div class="sec first">
+      <h2>{t("What $1 buys, in plans of a similar price", "价格相近的套餐，每一美元能换多少用量")}</h2>
+      <p>{t("Usage of this one model, counted at its maker’s API price.", "只算这一个模型，用量按厂商的 API 官方价折算。")}</p>
+    </div>
+    {rows.length === 0 && <p class="none">{t("No data yet. We don’t know which plans and prices include it.", "暂无数据。还不知道哪些档位有它。")}</p>}
+    {top > 0 && (
+      <div class="vr vh" aria-hidden="true">
+        <div></div><div></div>
+        <div class="ax">{ticks.map((tick) => <span style={`left:${width(tick)}%`}>${tick}</span>)}</div>
+        <div class="q">{t("For each $1", "每 $1 换到")}</div>
+        <div class="m">{t("In a month", "每月用量")}</div>
+      </div>
+    )}
+    {ranges.map((item) => (
+      <section class="rg">
+        <h3 class="pr">{range(item.range)}<small>{t("a month", "每月")}</small></h3>
+        <div>
+          {item.plans.map((row) => {
+            const error = (row.allowance?.errorPct ?? 0) / 100;
+            const why = note(row, item.known, item.plans.length);
+            return (
+              <div class:list={["vr", { one: !row.rank, nd: !row.allowance }]}>
+                <div class="no">{row.rank ?? "–"}</div>
+                <div class="n">
+                  <a href={url(lang, `plans/${row.ref.key}/`)}>{row.ref.name}</a>
+                  <small>{row.firstParty ? t("First party", "官方套餐") : t("Third party", "第三方套餐")}{why && <><br />{why}</>}</small>
+                </div>
+                <div class="b" aria-hidden="true">
+                  {row.perDollar !== undefined && <i style={`width:${width(row.perDollar * (1 - error))}%`}></i>}
+                  {row.perDollar !== undefined && error > 0 && <u style={`left:${width(row.perDollar * (1 - error))}%;width:${width(row.perDollar * 2 * error)}%`}></u>}
+                </div>
+                <div class="q">{row.perDollar === undefined ? <span class="nodata">{t("No data yet", "暂无数据")}</span> : `$${row.perDollar.toFixed(1)}`}</div>
+                <div class="m">{row.allowance && money(row.allowance.usd)}{error > 0 && <em> ±{row.allowance!.errorPct}%</em>}<small> {t("for ", "月费 ")}{money(row.ref.price)}</small></div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+    {top > 0 && (
+      <div class="ky a">
+        <span><i style="background:var(--on)"></i>{t("Published by the plan", "套餐自己公布")}</span>
+        {estimated && <span><i style="background:linear-gradient(90deg,var(--on) 60%,color-mix(in srgb,var(--on) 30%,#fff) 60%)"></i>{t("Our estimate, the pale end is the error range", "我们估算，浅色一段是误差范围")}</span>}
+        {silent && <span>{t("No data yet: the plan has the model but states no dollar allowance", "暂无数据：套餐里有它，但没有公布美元额度")}</span>}
+      </div>
+    )}
+    <div class="why">
+      <div><b>{t("One model at a time", "为什么只比同一个模型")}</b>{t("Makers set their own API prices, so a model with a high price would make its plan look generous. With one model, the price is the same for every plan.", "每家 API 定价不同，定价高的模型会让套餐显得更划算。只比同一个模型，单价都一样，才公平。")}</div>
+      <div><b>{t("Prices", "价格怎么算")}</b>{t("US dollars, billed monthly. First-month offers, yearly discounts and tax are left out.", "美元月付价。首月优惠、年付折扣和税都不算在内。")}</div>
+      <div><b>{t("Usage", "用量怎么算")}</b>{t("What the plan gives in a month if you use only this model. Where a plan has a shared pool, that is the pool divided by the model’s multiplier, plus any separate credits.", "整个月只用这一个模型时，套餐能给的量。有共享额度池的，用额度除以这个模型的倍率，再加上单独的额度。")}</div>
+    </div>
+    <Sources lang={lang} products={site.products.filter((product) => rows.some((row) => row.ref.product.id === product.id))} />
+  </div>
+</Layout>

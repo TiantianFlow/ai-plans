@@ -1,0 +1,119 @@
+---
+import Layout from "../../../../components/Layout.astro";
+import Sources from "../../../../components/Sources.astro";
+import { dataDay, index, site } from "../../../../lib/site";
+import { isFirstParty, officialRows, WEEKS, type OfficialRow } from "../../../../lib/site/compute";
+import { addDays, daysBetween } from "../../../../lib/site/dates";
+import { modelPaths } from "../../../../lib/site/routes";
+import type { TrackedModel } from "../../../../lib/site/schema";
+import { words, type Lang } from "../../../../lib/site/text";
+
+export const getStaticPaths = modelPaths;
+type Props = { lang: Lang; model: TrackedModel };
+const { lang, model } = Astro.props;
+const { t, date, tiers, spaced } = words(lang);
+
+const start = addDays(dataDay, -7 * WEEKS);
+const at = (day: string) => Math.max(0, Math.min(100, (daysBetween(start, day) / (7 * WEEKS)) * 100));
+
+type Row = { who: string; note: string; kind: "open" | "ended" | "listed" | "none"; from?: number; to?: number; square?: boolean; when: string; whenNote?: string; quiet?: boolean };
+const seen = index.forModel(model);
+const own = (name: string) => t(`From ${name}’s own page`, `来自 ${name} 官网`);
+
+function officialRow(row: OfficialRow, name: string, first: boolean): Row {
+  const age = row.legacy ? t("Older plans. ", "老套餐，") : "";
+  const base = { who: tiers(row.label), note: age + own(name) };
+  if (!row.had) return { ...base, kind: "none", when: t("Not included", "不包含"), quiet: true };
+  if (row.until) return { ...base, kind: "ended", from: at(row.from!), to: at(row.until), when: t(`Until ${date(row.until)}`, `到${date(row.until)}`) };
+  if (first && model.launched_on) {
+    return { ...base, kind: "open", from: at(model.launched_on), square: model.launched_on <= start, when: t("Has it", "有"), whenNote: t(`Launched ${date(model.launched_on)}`, `${date(model.launched_on)}上线`) };
+  }
+  return { ...base, kind: "open", from: at(row.from!), when: t(`By ${date(row.from!)}`, `最晚${date(row.from!)}`) };
+}
+
+const groups = index.members.flatMap((member) => {
+  const product = site.products.find((item) => item.id === member.id);
+  const first = isFirstParty(member, model);
+  const rows: Row[] = product ? officialRows(product, model.id).map((row) => officialRow(row, member.name, first)) : [];
+  const found = seen.find((item) => item.id === member.id);
+  // A first-party page already says it has the model, so a sighting of ours adds nothing there.
+  if (found && !(first && rows.some((row) => row.kind === "open"))) {
+    const who = t("Tier unknown", "档位未知");
+    if (found.firstWorked) {
+      const note = !found.tests.size
+        ? t("Our own calls", "我们自己调用过")
+        : found.firstWorked < [...found.tests.keys()].sort()[0]
+          ? t("Our calls, then daily tests", "先是我们自己调用，后来每日测试")
+          : t("Our daily test", "我们的每日测试");
+      rows.push(found.goneSince
+        ? { who, note, kind: "ended", from: at(found.firstWorked), to: at(found.goneSince), when: t(`Gone by ${date(found.goneSince)}`, `最晚${date(found.goneSince)}下线`), quiet: true }
+        : { who, note, kind: "open", from: at(found.firstWorked), when: t(`By ${date(found.firstWorked)}`, `最晚${date(found.firstWorked)}`), quiet: true });
+    } else if (found.lastListed) {
+      rows.push({ who, note: t("In its model list", "在它的模型列表里"), kind: "listed", from: at(found.lastListed), when: t(`Listed ${date(found.lastListed)}`, `${date(found.lastListed)}在列表`), quiet: true });
+    }
+  }
+  return rows.length ? [{ id: member.id, name: member.name, first, rows }] : [];
+});
+const weight = (rows: Row[]) => (rows.some((row) => row.kind === "open") ? 0 : rows.some((row) => row.kind === "listed") ? 1 : 2);
+const firstParty = groups.filter((item) => item.first);
+const thirdParty = groups.filter((item) => !item.first).sort((a, b) => weight(a.rows) - weight(b.rows) || b.rows.length - a.rows.length || a.name.localeCompare(b.name));
+const nothing = index.members.filter((member) => !groups.some((item) => item.id === member.id)).map((item) => item.name).sort();
+const before = model.launched_on && model.launched_on < index.firstDay;
+const kinds = new Set(groups.flatMap((item) => item.rows.map((row) => row.kind)));
+const sections = [
+  { rows: firstParty, title: t("First party", "官方套餐"), text: firstParty.length ? t(`Sold by ${model.maker}, who made it.`, "模型厂商自己卖的。") : "", empty: t(`We don’t follow a plan from ${model.maker} yet.`, `我们还没有收录${spaced(model.maker_zh, "both")}自己的套餐。`) },
+  {
+    rows: thirdParty,
+    title: t("Third party", "第三方套餐"),
+    text: before
+      ? t("Sold by someone else. It launched before our records start, so we can’t say how late they were.", "别家转卖的。它上线时我们还没开始记录，所以算不出各家晚了几天。")
+      : t("Sold by someone else. Dates are the first day we saw it there, so a plan may have had it sooner.", "别家转卖的。日期是我们第一次见到它的那天，实际可能更早。"),
+    empty: t("We haven’t seen it on one yet.", "还没在第三方套餐里见过它。"),
+  },
+];
+---
+
+<Layout lang={lang} path={`models/${model.id}/`} nav="models" heading={model.name} tab={{ model: model.id, on: "availability" }}
+  title={t(`Who has ${model.name}? AI Plans`, `谁家有 ${model.name}？AI Plans`)}
+  description={t(`Which AI coding plans include ${model.name}, by tier, with the date each was seen.`, `哪些 AI 编程套餐有 ${model.name}，分档位列出，附首次见到的日期。`)}>
+  <Fragment slot="who">{t(`Made by ${model.maker}`, `${spaced(model.maker_zh)}出品`)}</Fragment>
+  <div class="in">
+    {sections.map((section, i) => (
+      <section>
+        <div class="sec"><h2>{section.title}</h2><p>{section.text}</p></div>
+        {section.rows.length === 0 && <p class="none">{section.empty}</p>}
+        {section.rows.length > 0 && (i === 0 || firstParty.length === 0) && <div class="axr" aria-hidden="true"><div><span>{date(start)}</span><span>{date(dataDay)}</span></div></div>}
+        {section.rows.map((group) => (
+          <div class="gp">
+            <h3 class="pn">{group.name}</h3>
+            <div>
+              {group.rows.map((row) => (
+                <div class:list={["tr", { no: row.kind === "none" }]}>
+                  <div class="q"><span class:list={{ unk: row.quiet && row.kind !== "none" }}>{row.who}</span><small>{row.note}</small></div>
+                  <div class="tl" aria-hidden="true">
+                    {row.kind === "open" && <i class:list={{ sq: row.square }} style={`left:min(${row.from}%,calc(100% - 10px));width:max(${100 - row.from!}%,10px)`}></i>}
+                    {row.kind === "ended" && <i class="end" style={`left:${row.from}%;width:max(${row.to! - row.from!}%,10px)`}></i>}
+                    {row.kind === "listed" && <i class="ri" style={`left:min(${row.from}%,calc(100% - 18px))`}></i>}
+                  </div>
+                  <div class="d">{row.when}{row.whenNote && <small>{row.whenNote}</small>}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+    ))}
+    {nothing.length > 0 && (
+      <section>
+        <div class="sec"><h2>{t("No record either way", "还没有记录")}</h2><p>{t("We haven’t seen it there. That doesn’t mean these plans lack it.", "我们还没在这几家见过它，不代表它们没有。")}</p></div>
+        <div class="no_">{nothing.map((name) => <span>{name}</span>)}</div>
+      </section>
+    )}
+    <div class="ky a">
+      {kinds.has("open") && <span><span class="tl"><i style="left:0;width:100%"></i></span>{t("Has it, no end date", "有，没有下线日期")}</span>}
+      {kinds.has("ended") && <span><span class="tl"><i class="end" style="left:0;width:100%"></i></span>{t("Had it, then it went away", "有过，后来没了")}</span>}
+      {kinds.has("listed") && <span><span class="tl"><i class="ri" style="left:13px"></i></span>{t("In the product’s own list, not confirmed", "列表里有，还没实际用过")}</span>}
+    </div>
+    <Sources lang={lang} products={site.products.filter((item) => groups.some((group) => group.id === item.id && officialRows(item, model.id).length))} />
+  </div>
+</Layout>

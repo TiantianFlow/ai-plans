@@ -1,0 +1,49 @@
+---
+import { dataDay, index, site } from "../lib/site";
+import { LAUNCH_DAYS, launchRows, type LaunchRow } from "../lib/site/compute";
+import { addDays, daysBetween } from "../lib/site/dates";
+import type { TrackedModel } from "../lib/site/schema";
+import { words, type Lang } from "../lib/site/text";
+import PunchCard from "./PunchCard.astro";
+
+type Props = { lang: Lang; model: TrackedModel; title: string };
+const { lang, model, title } = Astro.props;
+const { t, date, shortDate, tiers, list } = words(lang);
+const launch = model.launched_on!;
+const rows = launchRows(site, index, model);
+const lead = rows.find((row) => row.firstParty)?.name;
+const day = daysBetween(launch, dataDay) + 1;
+
+function party(row: LaunchRow): string {
+  const tier = row.tiers ? tiers(row.tiers) : undefined;
+  return row.firstParty
+    ? t(`First party. ${tier ?? "Tier unknown"}`, `官方套餐，${tier ?? "档位未知"}`)
+    : t(`Third party. ${tier ?? "Tier unknown"}`, `第三方，${tier ?? "档位未知"}`);
+}
+function result(row: LaunchRow): string {
+  if (row.basis === "listed") return t(`Listed, day ${row.day}`, `第${row.day}天在列表`);
+  return row.day === 1 ? t("Day 1", "第1天") : t(`By day ${row.day}`, `最晚第${row.day}天`);
+}
+function detail(row: LaunchRow): string {
+  if (row.failedDays.length) {
+    return t(`Failed on day${row.failedDays.length > 1 ? "s" : ""} ${list(row.failedDays.map(String))}`, `第${list(row.failedDays.map(String))}天全部失败`);
+  }
+  if (row.basis === "announced") return row.hasTests ? t("As announced", "按官方公告") : t("As announced, no daily test yet", "按官方公告，还没有每日测试");
+  if (row.day === 1 && lead) return t(`Same day as ${lead}`, `和 ${lead} 同一天`);
+  if (row.basis === "official") return t("On its own page by then", "官网那天已经写了");
+  if (!row.hasTests) return t("No daily test there yet", "还没有每日测试");
+  return row.startedThatDay ? t("Our tests began that day", "那天才开始测") : "";
+}
+const count = LAUNCH_DAYS;
+---
+
+<PunchCard
+  lang={lang}
+  title={title}
+  empty={t("no records for that day yet", "还没有那天的记录")}
+  note={day < count ? t(`Day ${day} of ${count}. Read down a day to see who had it.`, `${count}天里的第${day}天。竖着看，那天谁家有。`) : t("Read down a day to see who had it. Read along a row to see who kept it.", "竖着看，那天谁家有。横着看，谁家稳。")}
+  launched={date(launch)}
+  heads={Array.from({ length: count }, (_, i) => ({ top: String(i + 1), sub: shortDate(addDays(launch, i)) }))}
+  blanks={Array.from({ length: count }, (_, i) => String(i + 1))}
+  rows={rows.map((row) => ({ name: row.name, note: party(row), marks: row.marks, result: result(row), detail: detail(row) }))}
+/>

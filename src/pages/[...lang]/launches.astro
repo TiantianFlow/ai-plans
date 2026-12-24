@@ -1,0 +1,47 @@
+---
+import LaunchCard from "../../components/LaunchCard.astro";
+import Layout from "../../components/Layout.astro";
+import { dataDay, index, site } from "../../lib/site";
+import { hasLaunchCard, LAUNCH_DAYS, launchRows } from "../../lib/site/compute";
+import { addDays } from "../../lib/site/dates";
+import { langPaths, url, words, type Lang } from "../../lib/site/text";
+
+export const getStaticPaths = langPaths;
+type Props = { lang: Lang };
+const { lang } = Astro.props;
+const { t, date } = words(lang);
+const models = site.models.filter((item) => item.launched_on).sort((a, b) => b.launched_on!.localeCompare(a.launched_on!));
+const cards = models.filter((item) => hasLaunchCard(item, launchRows(site, index, item), dataDay));
+const running = cards.filter((item) => addDays(item.launched_on!, LAUNCH_DAYS - 1) >= dataDay);
+const earlier = cards.filter((item) => !running.includes(item));
+const rest = models.filter((item) => !cards.includes(item));
+const groups = [
+  { title: t("Launching now", "正在上线"), text: t("The card fills in as the days pass.", "过一天打一天的孔。"), items: running },
+  { title: t("Earlier launches", "之前上线的"), text: t("Their 14 days are over.", "14天已经走完。"), items: earlier },
+].filter((group) => group.items.length);
+---
+
+<Layout lang={lang} path="launches/" nav="launches" heading={t("Launches", "新上线")}
+  title={t("New model launches by plan. AI Plans", "新模型上线情况 AI Plans")}
+  description={t("Which plans had each new model in its first 14 days.", "每个新模型上线头14天，哪些套餐能用。")}>
+  <div class="bd flush">
+    <div class="in">
+      {groups.length === 0 && <p class="none">{t("No data yet.", "暂无数据。")}</p>}
+      {groups.map((group) => (
+        <section>
+          <div class="hd"><h2>{group.title}</h2><p>{group.text}</p></div>
+          {group.items.map((model) => <LaunchCard lang={lang} model={model} title={model.name} />)}
+        </section>
+      ))}
+      {groups.length > 0 && <p class="nt">{t("Each hole is one day of scheduled tests, never someone’s own use. “By” gives the first day we saw it, so a plan may have had it sooner.", "一个孔代表一天的定时测试，不含任何人的个人使用。“最晚第几天”是我们第一次见到它的日子，实际可能更早。")}</p>}
+    </div>
+  </div>
+  {rest.length > 0 && (
+    <div class="in lst">
+      <div class="sec"><h2>{t("Before our daily tests", "每日测试之前上线的")}</h2><p>{t("We have no day-by-day record of these.", "这些没有逐日记录。")}</p></div>
+      {rest.map((model) => (
+        <div class="li two"><h2><a href={url(lang, `models/${model.id}/`)}>{model.name}</a></h2><p>{date(model.launched_on!)}<small>{t("Launched", "上线")}</small></p></div>
+      ))}
+    </div>
+  )}
+</Layout>

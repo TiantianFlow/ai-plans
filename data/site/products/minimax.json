@@ -1,0 +1,58 @@
+{
+  "id": "minimax",
+  "name": "MiniMax",
+  "maker": "MiniMax",
+  "index_product": null,
+  "snapshots": [
+    {
+      "first_seen": "2026-12-24",
+      "checked_on": "2026-12-24",
+      "sources": [
+        "https://www.minimax.io/m-plan",
+        "https://platform.minimax.io/docs/m-plan/intro"
+      ],
+      "plans": [
+        {
+          "id": "go",
+          "name": "Go",
+          "price_usd": 22
+        },
+        {
+          "id": "explore",
+          "name": "Explore",
+          "price_usd": 55
+        },
+        {
+          "id": "build",
+          "name": "Build",
+          "price_usd": 132
+        },
+        {
+          "id": "scale",
+          "name": "Scale",
+          "price_usd": 200
+        }
+      ],
+      "models": [
+        {
+          "model": "minimax-m4",
+          "plans": [
+            "go",
+            "explore",
+            "build",
+            "scale"
+          ]
+        },
+        {
+          "model": "deepseek-v4.1-flash",
+          "plans": [
+            "go",
+            "explore",
+            "build",
+            "scale"
+          ]
+        }
+      ]
+    }
+  ]
+}

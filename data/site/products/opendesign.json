@@ -1,0 +1,117 @@
+{
+  "id": "opendesign",
+  "name": "OpenDesign",
+  "maker": null,
+  "index_product": "product-opendesign",
+  "snapshots": [
+    {
+      "first_seen": "2026-12-24",
+      "checked_on": "2026-12-24",
+      "sources": [
+        "https://open-design.ai/pricing/plans.json",
+        "https://open-design.ai/pricing/"
+      ],
+      "plans": [
+        {
+          "id": "go",
+          "name": "Go",
+          "price_usd": 10,
+          "pool_usd": 60,
+          "credit_usd": 0
+        },
+        {
+          "id": "plus",
+          "name": "Go Plus",
+          "price_usd": 20,
+          "pool_usd": 80,
+          "credit_usd": 20
+        },
+        {
+          "id": "pro",
+          "name": "Go Pro",
+          "price_usd": 100,
+          "pool_usd": 180,
+          "credit_usd": 120
+        },
+        {
+          "id": "max",
+          "name": "Go Max",
+          "price_usd": 200,
+          "pool_usd": 300,
+          "credit_usd": 300
+        },
+        {
+          "id": "ultra",
+          "name": "Go Ultra",
+          "price_usd": 1000,
+          "pool_usd": 1600,
+          "credit_usd": 2000
+        }
+      ],
+      "models": [
+        {
+          "model": "deepseek-v4.1-flash",
+          "plans": [
+            "go",
+            "plus",
+            "pro",
+            "max",
+            "ultra"
+          ],
+          "pool_multiplier": 0.42
+        },
+        {
+          "model": "kimi-k3.2-flash",
+          "plans": [
+            "go",
+            "plus",
+            "pro",
+            "max",
+            "ultra"
+          ],
+          "pool_multiplier": 0.6
+        },
+        {
+          "model": "minimax-m4",
+          "plans": [
+            "go",
+            "plus",
+            "pro",
+            "max",
+            "ultra"
+          ],
+          "pool_multiplier": 1
+        },
+        {
+          "model": "kimi-k3.1-pro",
+          "plans": [
+            "plus",
+            "pro",
+            "max",
+            "ultra"
+          ],
+          "credit_only": true
+        },
+        {
+          "model": "glm-5.4",
+          "plans": [
+            "plus",
+            "pro",
+            "max",
+            "ultra"
+          ],
+          "credit_only": true
+        },
+        {
+          "model": "gpt-6.3-astra",
+          "plans": [
+            "pro",
+            "max",
+            "ultra"
+          ],
+          "credit_only": true
+        }
+      ]
+    }
+  ]
+}

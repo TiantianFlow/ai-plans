@@ -1,0 +1,64 @@
+---
+import type { DayMark } from "../lib/site/compute";
+import { words, type Lang } from "../lib/site/text";
+
+type Row = { name: string; note?: string; marks: DayMark[]; result: string; detail?: string };
+type Props = {
+  lang: Lang;
+  title: string;
+  note: string;
+  launched?: string;
+  heads: { top: string; sub?: string }[];
+  rows: Row[];
+  /** What an empty place stands for. */
+  empty: string;
+  /** What an untested day shows in its place. */
+  blanks: string[];
+};
+const { lang, title, note, launched, heads, rows, blanks, empty } = Astro.props;
+const { t } = words(lang);
+const hole = { worked: "h", partly: "h p", failed: "h f" } as const;
+const say: Record<DayMark, string> = {
+  worked: t("Worked on every try", "每次都成功"),
+  partly: t("Worked on some tries", "有时成功，有时失败"),
+  failed: t("Didn’t get through", "全部失败"),
+  untested: t("Not tested", "没有测"),
+  ahead: empty,
+};
+const shown = new Set(rows.flatMap((row) => row.marks));
+---
+
+<div class="tk">
+  <div class="t">
+    <div><b>{title}</b><small>{note}</small></div>
+    {launched && <div class="st"><small>{t("LAUNCHED", "上线")}</small>{launched}</div>}
+  </div>
+  <div class="pg" style={`--k:${heads.length}`} role="table" aria-label={title}>
+    <div class="rw" role="row">
+      <div class="dh c0" role="columnheader"></div>
+      {heads.map((head) => <div class="dh" role="columnheader">{head.top}{head.sub && <small>{head.sub}</small>}</div>)}
+      <div class="dh c0" role="columnheader"></div>
+    </div>
+    {rows.map((row) => (
+      <div class="rw" role="row">
+        <div class="nm" role="rowheader">
+          <div>{row.name}{row.note && <small>{row.note}</small>}</div>
+          <div class="lt" aria-hidden="true">{row.result}{row.detail && <small>{row.detail}</small>}</div>
+        </div>
+        {row.marks.map((mark, i) => (
+          <div class="x" role="cell" title={say[mark]}>
+            {mark === "untested" ? <span aria-label={say[mark]}>{blanks[i]}</span> : mark === "ahead" ? "" : <i class={hole[mark]} role="img" aria-label={say[mark]}></i>}
+          </div>
+        ))}
+        <div class="lt" role="cell">{row.result}{row.detail && <small>{row.detail}</small>}</div>
+      </div>
+    ))}
+  </div>
+  <div class="lg">
+    <span><i class="h"></i>{say.worked}</span>
+    <span><i class="h p"></i>{say.partly}</span>
+    <span><i class="h f"></i>{say.failed}</span>
+    {shown.has("untested") && <span><i class="x">7</i>{say.untested}</span>}
+    {shown.has("ahead") && <span>{t(`Blank: ${empty}`, `空白：${empty}`)}</span>}
+  </div>
+</div>
