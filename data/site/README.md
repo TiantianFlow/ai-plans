@@ -18,6 +18,7 @@ Leave out what you don't know. The page then shows "No data yet". Never put in a
 | `maker` | Set when the seller makes models itself. A model with the same `maker` is first party there. Otherwise `null` |
 | `index_product` | The same product's ID in `public-data.json`, or `null` |
 | `first_seen`, `checked_on` | First and last day the page showed these numbers |
+| `stored_copy` | `true` when the numbers came from a saved copy of the page. The source line then says so. Remove it once someone has checked the page itself |
 | `plans` | In order from lowest to highest tier. The order gives "Plus and up" |
 | `plans[].price_usd` | Monthly price in US dollars, before tax, without first-month or yearly discounts |
 | `plans[].legacy` | `true` for a plan no longer sold. It needs no price and gets no page |
@@ -51,4 +52,5 @@ One entry per product, model and week: `product`, `model`, `week_ending`, `token
 
 - OpenDesign's price page gives DeepSeek V4.1 Flash 1214 a multiplier of 0.42, and its help page gave 0.5. The file uses the price page.
 - Kimi's page names tiers for K3.1 Pro but not for K3.2 Flash, so that tier stays unknown.
+- ChatGPT's numbers come from a stored copy of its page, not the page itself.
 - Kimi, MiniMax and ChatGPT state usage limits but no dollar allowance per model.

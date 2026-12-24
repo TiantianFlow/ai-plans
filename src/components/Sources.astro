@@ -14,7 +14,9 @@ const { t, date } = words(lang);
     {products.map((product) => (
       <span>
         <a href={current(product).sources[0]}>{t(`${product.name}’s own page`, `${product.name} 官网`)}</a>{" "}
-        {t(`checked ${date(current(product).checked_on)}`, `${date(current(product).checked_on)}核对`)}
+        {current(product).stored_copy
+          ? t(`read from a stored copy, ${date(current(product).checked_on)}`, `${date(current(product).checked_on)}的网页存档，没核对现页`)
+          : t(`checked ${date(current(product).checked_on)}`, `${date(current(product).checked_on)}核对`)}
       </span>
     ))}
   </p>

@@ -56,6 +56,8 @@ export const snapshotSchema = z.strictObject({
   first_seen: daySchema,
   checked_on: daySchema,
   sources: z.array(httpsUrl).min(1),
+  /** The numbers were read from a saved copy of the page, not the page itself. */
+  stored_copy: z.literal(true).optional(),
   plans: z.array(planSchema).min(1),
   models: z.array(offerSchema),
 });
