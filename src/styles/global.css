@@ -160,6 +160,27 @@ td {
   border: 1px solid #d9d0c1;
 }
 
+.quota-panel {
+  margin: 0 0 1.5rem;
+}
+
+.quota-table {
+  min-width: 48rem;
+  font-size: 0.95rem;
+}
+
+.quota-table tbody tr:nth-child(even) {
+  background: #faf6ee;
+}
+
+.quota-table tr[hidden] {
+  display: none;
+}
+
+.quota-table td:nth-child(7) {
+  word-break: break-all;
+}
+
 .catalog {
   margin-top: 2rem;
 }
@@ -226,6 +247,54 @@ a {
   }
 
   .evidence-table td::before {
+    content: attr(data-label);
+    font-weight: 600;
+  }
+
+  .quota-table,
+  .quota-table tbody,
+  .quota-table tr,
+  .quota-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .quota-table {
+    min-width: 0;
+  }
+
+  .quota-table thead {
+    display: none;
+  }
+
+  .quota-table tr {
+    margin: 0 0 0.85rem;
+    border: 1px solid #d9d0c1;
+    background: #fffdf8;
+  }
+
+  .quota-table tr[hidden] {
+    display: none;
+  }
+
+  .quota-table tbody tr:nth-child(even) {
+    background: #fffdf8;
+  }
+
+  .quota-table td {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.5rem;
+    border: 0;
+    border-bottom: 1px solid #eee6d8;
+  }
+
+  .quota-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .quota-table td::before {
     content: attr(data-label);
     font-weight: 600;
   }

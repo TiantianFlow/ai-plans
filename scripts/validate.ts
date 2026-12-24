@@ -14,6 +14,7 @@ try {
     `${catalog.planVersions.length} plan versions`,
     `${catalog.features.length} features`,
     `${catalog.evidence.length} evidence records`,
+    `${catalog.quotas.length} quota records`,
   ];
   console.log(`Validated ${dataPath}`);
   console.log(counts.join(", "));

@@ -95,6 +95,20 @@ export const featureSchema = z.object({
   name: z.string().min(1),
 });
 
+export const quotaSchema = z.object({
+  id: idSchema,
+  plan_version: idSchema,
+  amount: z.number().optional(),
+  unit: z.string().min(1),
+  window: z.string().min(1),
+  source_type: sourceTypeSchema.optional(),
+  observed_on: timeValueSchema,
+  checked_on: timeValueSchema.optional(),
+  source_url: z.string().url().optional(),
+  source_record_id: z.string().min(1).optional(),
+  corrects: idSchema.optional(),
+});
+
 export const evidenceSchema = z.object({
   id: idSchema,
   product: idSchema,
@@ -126,6 +140,7 @@ export const publicDataSchema = z.object({
   plan_versions: z.array(planVersionSchema),
   features: z.array(featureSchema),
   evidence: z.array(evidenceSchema),
+  quotas: z.array(quotaSchema).optional(),
 });
 
 export type Product = z.infer<typeof productSchema>;
@@ -134,6 +149,7 @@ export type Model = z.infer<typeof modelSchema>;
 export type PlanVersion = z.infer<typeof planVersionSchema>;
 export type Feature = z.infer<typeof featureSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
+export type Quota = z.infer<typeof quotaSchema>;
 
 export type Catalog = {
   path: string;
@@ -144,4 +160,5 @@ export type Catalog = {
   planVersions: PlanVersion[];
   features: Feature[];
   evidence: Evidence[];
+  quotas: Quota[];
 };
