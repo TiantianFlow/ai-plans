@@ -9,7 +9,7 @@ const DAY = "2026-02-28";
 const model = (id: string, extra: Partial<TrackedModel> = {}): TrackedModel => ({ id, name: id, maker: "Maker", maker_zh: "厂商", index_names: [id], ...extra });
 const snap = (first: string, checked: string, extra: Partial<Snapshot>): Snapshot => ({ first_seen: first, checked_on: checked, sources: ["https://example.com/"], plans: [], models: [], ...extra });
 const product = (id: string, snapshots: Snapshot[], extra: Partial<SiteProduct> = {}): SiteProduct => ({ id, name: id.toUpperCase(), maker: null, index_product: null, snapshots, ...extra });
-const data = (products: SiteProduct[], models = [model("m")]): SiteData => ({ limits: [15, 30], models, products, speed: [] });
+const data = (products: SiteProduct[], models = [model("m")]): SiteData => ({ limits: [15, 30], maxTimes: 2, models, products, speed: [] });
 
 const pool = snap(DAY, DAY, {
   plans: [{ id: "go", name: "Go", price_usd: 10, pool_usd: 60, credit_usd: 0 }, { id: "plus", name: "Plus", price_usd: 20, pool_usd: 80, credit_usd: 20 }],
@@ -70,6 +70,12 @@ describe("plan comparison", () => {
   it("compares per dollar in the same range and in total for the whole plan", () => {
     expect(planRows(site, go, "range", DAY, none)[0]).toMatchObject({ ratio: 12 / 5, against: { name: "Y A" } });
     expect(planRows(site, go, "whole", DAY, none)[0].ratio).toBe(2);
+  });
+  it("leaves far more expensive plans out of the whole plan comparison", () => {
+    const priced = (price: number) => snap(DAY, DAY, { plans: [{ id: "a", name: "A", price_usd: price }], models: [{ model: "m", plans: ["a"], monthly_usd: { a: 600 } }] });
+    const against = (price: number) => planRows(data([product("x", [pool]), product("y", [priced(price)])]), go, "whole", DAY, none)[0];
+    expect(against(20)).toMatchObject({ ratio: 0.2, against: { name: "Y A" } });
+    expect(against(21)).toMatchObject({ ratio: undefined, against: undefined, silent: [], perDollar: 12 });
   });
   it("names plans that have the model but state no allowance", () => {
     const row = planRows(data([product("x", [pool]), product("z", [silent])]), go, "range", DAY, none)[0];

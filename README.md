@@ -15,7 +15,7 @@ The site only reads public JSON committed here. Builds do not fetch a live URL, 
 | `/models/<model>/value/` | Plans ranked by how much of that model $1 buys, inside one price range |
 | `/models/<model>/first-14-days/` | A punched card of the model's first 14 days |
 | `/plans/` and `/plans/<plan>/` | A plan's models next to the best other plan at a similar price. A model with nothing to compare shows how much of it $1 buys |
-| `/plans/<plan>/whole/` | The same, next to the other plan that holds the most, whatever it costs, with that plan's price |
+| `/plans/<plan>/whole/` | The same, next to the other plan that holds the most among plans up to twice the price, with that plan's price |
 | `/launches/` | Punched cards for recent launches |
 | `/evidence/` | Every record in `public-data.json`, in English. This was the home page before |
 
@@ -30,7 +30,7 @@ The reason: data changes often, and a hand-written conclusion goes stale without
 | Test records | Replace `data/public-data.json` with a new `ai-plans-index` export |
 | Prices, allowances, or which tier has a model | `data/site/products/<product>.json` |
 | Which models have pages, their launch dates and spellings | `data/site/models.json` |
-| Price range limits | `data/site/price-ranges.json` |
+| Price range limits, and how expensive a plan the whole plan view compares with | `data/site/price-ranges.json` |
 | Weekly speed readings | `data/site/speed.json` |
 
 Prices and allowances live in `data/site/` because an export replaces `public-data.json` whole, and would delete them. [`data/site/README.md`](data/site/README.md) has the steps and every field.

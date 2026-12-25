@@ -19,11 +19,10 @@ const missing = site.models.filter((model) => !includes(ref, model.id)).map((mod
 const start = addDays(dataDay, -7 * WEEKS);
 const compared = rows.filter((row) => row.ratio !== undefined);
 const drawn = compared.length > 0;
-/** With nothing to compare at this price, the page shows what each $1 buys instead. */
-const plain = !whole && !drawn;
+/** With nothing to compare, the page shows what each $1 buys instead. */
+const plain = !drawn;
 const known = rows.some((row) => row.allowance);
-/** The whole plan view ignores price, so it says what both plans cost. */
-const priced = whole && drawn ? t(` This plan is ${money(ref.price)} a month, and the other plan’s price is under its name.`, `这个套餐每月 ${money(ref.price)}，对方的月费写在名字下面。`) : "";
+const top = money(ref.price * site.maxTimes);
 const name = ref.product.name;
 
 const label = (row: PlanModelRow) => {
@@ -33,7 +32,7 @@ const label = (row: PlanModelRow) => {
     const names = [...new Set(row.silent.map((item) => item.name))].slice(0, 2);
     return t(`Nothing to compare. ${list(names)} ${names.length > 1 ? "have" : "has"} it but ${names.length > 1 ? "state" : "states"} no allowance`, `暂时没法比。${list(names)} 也有它，但没公布额度`);
   }
-  return whole ? t("No other plan we follow has it", "我们收录的别家都没有它") : t("No other plan we follow has it at this price", "这个价位，我们收录的别家都没有它");
+  return whole ? t(`No other plan we follow has it for up to ${top} a month`, `月费 ${top} 以内，我们收录的别家都没有它`) : t("No other plan we follow has it at this price", "这个价位，我们收录的别家都没有它");
 };
 
 const speeds = rows.map((row) => ({ model: row.model, weeks: speedWeeks(site, ref.product.id, row.model.id, dataDay) })).filter((item) => item.weeks.some(Boolean));
@@ -63,10 +62,10 @@ const card = rows.map((row) => {
     </div>
     {rows.length > 0 && <p class="ex">{plain
       ? known
-        ? t("No plan at a similar price can be compared yet, so this shows how much of each model $1 buys here. Each row counts one model only. Don’t compare rows with each other, because each maker sets its own API price.", "价格相近的套餐里，暂时没有能比的，所以直接列出这里每 $1 能换到多少用量。每行只算这一个模型。各家 API 定价不同，行和行之间不能互相比。")
+        ? t(`No plan ${whole ? `up to ${top} a month` : "at a similar price"} can be compared yet, so this shows how much of each model $1 buys here. Each row counts one model only. Don’t compare rows with each other, because each maker sets its own API price.`, `${whole ? `月费 ${top} 以内` : "价格相近"}的套餐里，暂时没有能比的，所以直接列出这里每 $1 能换到多少用量。每行只算这一个模型。各家 API 定价不同，行和行之间不能互相比。`)
         : t(`${name} states no dollar allowance, so we can’t say how much $1 buys here yet.`, `${name} 没有公布美元额度，所以还不知道每 $1 能换到多少用量。`)
       : whole
-      ? t(`The black line is the other plan that holds the most of that model in a month, whatever it costs.${priced} Blue above the line means ${name} holds more. Plans that state no allowance can’t be compared.`, `黑线是一个月里这个模型给得最多的另一家套餐，不管它卖多少钱。${priced}蓝柱在线上，说明 ${name} 给得更多。没公布额度的套餐没法比。`)
+      ? t(`The black line is the other plan that holds the most of that model in a month, among plans up to ${top}, ${site.maxTimes} times this plan’s price. Plans above that are left out, because they nearly always hold more. This plan is ${money(ref.price)} a month, and the other plan’s price is under its name. Blue above the line means ${name} holds more. Plans that state no allowance can’t be compared.`, `黑线是月费 ${top} 以内（这个套餐的 ${site.maxTimes} 倍）的别家套餐里，一个月给这个模型最多的那家。更贵的不算，因为它们几乎总是给得更多。这个套餐每月 ${money(ref.price)}，对方的月费写在名字下面。蓝柱在线上，说明 ${name} 给得更多。没公布额度的套餐没法比。`)
       : t(`The black line is the best other plan at a similar price. Blue above it means ${name} gives more for each dollar. Plans that state no allowance can’t be compared.`, `黑线是价格相近的套餐里，每一美元换到最多的另一家。蓝柱在线上，说明在 ${name} 换到的更多。没公布额度的套餐没法比。`)}</p>}
     <div class="row hx" aria-hidden="true">
       <div class="n"></div>
@@ -81,14 +80,12 @@ const card = rows.map((row) => {
         <div class="g">{row.ratio === undefined ? <p class="lbl">{label(row)}</p> : <CompareChart lang={lang} row={row} start={start} />}</div>
         {row.ratio !== undefined && row.against ? (
           <div class="v m">{t(`${row.ratio.toFixed(1)}×`, `${row.ratio.toFixed(1)} 倍`)}<small>{row.against.name}{row.errorPct ? t(`, ±${row.errorPct}%`, `，±${row.errorPct}%`) : ""}{whole && <><br />{t(`${money(row.against.price)} a month`, `每月 ${money(row.against.price)}`)}</>}</small></div>
-        ) : whole ? (
-          <div class="v m">–<small>{t("Not compared", "不比较")}</small></div>
         ) : row.perDollar !== undefined ? (
           <div class="v m">${row.perDollar.toFixed(1)}<small class:list={{ mo: plain }}>{t("for each $1", "每 $1 换到")}{row.allowance?.errorPct ? t(`, ±${row.allowance.errorPct}%`, `，±${row.allowance.errorPct}%`) : ""}</small></div>
         ) : (
           <div class="v m"><span class="nodata">{t("No data yet", "暂无数据")}</span></div>
         )}
-        <div class:list={["v", "d", { nil: !whole && !row.allowance }]}>{row.allowance ? money(row.allowance.usd) : whole ? <span class="nodata">{t("No data yet", "暂无数据")}</span> : "–"}{row.allowance && <small class="mo">{t("a month, at API price", "每月用量，按 API 官方价")}</small>}</div>
+        <div class:list={["v", "d", { nil: !row.allowance }]}>{row.allowance ? money(row.allowance.usd) : "–"}{row.allowance && <small class="mo">{t("a month, at API price", "每月用量，按 API 官方价")}</small>}</div>
       </div>
     ))}
     {rows.length === 0 && <p class="none">{t("It has none of the models we follow.", "我们收录的模型它都没有。")}</p>}

@@ -15,6 +15,8 @@ export const priceRangesSchema = z.strictObject({
     .array(z.number().positive())
     .min(1)
     .refine((list) => list.every((n, i) => i === 0 || n > list[i - 1]), "Limits must rise"),
+  /** The whole plan view leaves out plans that cost more than this many times as much. */
+  whole_plan_max_times: z.number().min(1),
 });
 
 export const trackedModelSchema = z.strictObject({
@@ -88,6 +90,7 @@ export type SpeedReading = z.infer<typeof speedSchema>;
 
 export type SiteData = {
   limits: number[];
+  maxTimes: number;
   models: TrackedModel[];
   products: SiteProduct[];
   speed: SpeedReading[];

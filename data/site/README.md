@@ -44,6 +44,8 @@ Add a model to give it pages. `index_names` lists every spelling of it in `publi
 
 `limits_usd` is the only place price ranges are set. The ranking, the plan pages and the plan list all read it. A price on a limit belongs to the higher range. The limits sit in gaps between real prices, because plans with exactly the same price are rare.
 
+`whole_plan_max_times` is how many times this plan's price another plan may cost and still be compared in the whole plan view. It is 2, because a far more expensive plan nearly always holds more, so that multiple says nothing. A $10 plan next to a $1,000 one read as 0.0×.
+
 ## speed.json
 
 One entry per product, model and week: `product`, `model`, `week_ending`, `tokens_per_second`, and `first_token_seconds` with ping taken off.
