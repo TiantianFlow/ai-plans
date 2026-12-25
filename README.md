@@ -14,10 +14,10 @@ The site only reads public JSON committed here. Builds do not fetch a live URL, 
 | `/models/<model>/` | Who has the model, by tier and by first or third party. Failed calls are not shown here |
 | `/models/<model>/value/` | Plans ranked by how much of that model $1 buys, inside one price range |
 | `/models/<model>/first-14-days/` | A punched card of the model's first 14 days |
-| `/plans/` and `/plans/<plan>/` | A plan's models next to the best other plan at a similar price. A model with nothing to compare shows how much of it $1 buys |
+| `/plans/` and `/plans/<plan>/` | A plan's models next to the best other plan at a similar price. A model with nothing to compare shows how much of it $1 buys. The other tiers of the same product are listed at the top, in the order of its file in `data/site/products/` |
 | `/plans/<plan>/whole/` | The same, next to the other plan that holds the most among plans up to twice the price, with that plan's price |
 | `/launches/` | Punched cards for recent launches |
-| `/evidence/` | Every record in `public-data.json`, in English. This was the home page before |
+| `/evidence/` | Every record in `public-data.json`, in English. This was the home page before, so old links to `/` with its filters (`q`, `product`, `result`, `entry`) are sent on here |
 
 ## Updating the data
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  allowanceIn, axisTicks, countDays, hasLaunchCard, IndexView, launchRows, officialRows, planRefs, planRows, rankPlans, rangeOf, speedWeeks, tierLabel,
+  allowanceIn, axisTicks, countDays, hasLaunchCard, IndexView, launchRows, officialRows, planRefs, planRows, rankPlans, rangeOf, speedWeeks, tierLabel, tierRefs,
 } from "../src/lib/site/compute";
 import type { SiteData, SiteProduct, Snapshot, TrackedModel } from "../src/lib/site/schema";
 import type { Catalog, Evidence } from "../src/lib/schema";
@@ -60,6 +60,16 @@ describe("ranking", () => {
   it("picks round axis marks", () => {
     expect(axisTicks(14.3)).toEqual([0, 5, 10]);
     expect(axisTicks(0)).toEqual([0]);
+  });
+});
+
+describe("tiers", () => {
+  it("follows the newest data, skips tiers no longer sold and leaves other products out", () => {
+    const plan = (id: string, price_usd?: number, legacy?: boolean) => ({ id, name: id, price_usd, legacy });
+    const old = snap("2026-01-01", "2026-01-31", { plans: [plan("go", 10), plan("plus", 20)] });
+    const now = snap(DAY, DAY, { plans: [plan("lite", 5), plan("go", 10), plan("plus", 20, true), plan("team")] });
+    const site = data([product("x", [old, now]), product("y", [fixed(60)])]);
+    expect(tierRefs(site, planRefs(site)[1]).map((ref) => ref.key)).toEqual(["x-lite", "x-go"]);
   });
 });
 

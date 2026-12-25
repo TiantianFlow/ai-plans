@@ -23,6 +23,11 @@ const models = [...site.models]
 <Layout lang={lang} path="" nav="models" heading={t("Models", "模型")}
   title={t("AI Plans: which coding plan has which model", "AI Plans：哪个编程套餐有哪个模型")}
   description={t("Which AI coding plans include which models, and how much of each model they give.", "哪些 AI 编程套餐有哪些模型，各给多少用量。")}>
+  {/* This was the lookup table's address until December 2026, so old links with its filters go on to the table. */}
+  {lang === "en" && <script is:inline slot="head" define:vars={{ table: `${url("en")}evidence/` }}>
+    const params = new URLSearchParams(location.search);
+    if (["q", "product", "result", "entry"].some((name) => params.has(name))) location.replace(table + location.search + location.hash);
+  </script>}
   <div class="in lst">
     {models.length === 0 && <p class="none">{t("No data yet.", "暂无数据。")}</p>}
     {models.map(({ model, first, third }) => (

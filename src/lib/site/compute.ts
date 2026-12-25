@@ -45,6 +45,11 @@ export function planRefs(site: SiteData): PlanRef[] {
   );
 }
 
+/** Every tier of the same product still on sale, itself included, in the order its data file lists them. */
+export function tierRefs(site: SiteData, ref: PlanRef): PlanRef[] {
+  return planRefs(site).filter((other) => other.product.id === ref.product.id);
+}
+
 export function priceRanges(limits: number[]): PriceRange[] {
   const edges = [0, ...limits, Infinity];
   return edges.slice(1).map((to, index) => ({ from: edges[index], to }));
