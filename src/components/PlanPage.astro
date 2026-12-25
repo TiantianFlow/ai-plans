@@ -1,6 +1,6 @@
 ---
 import { dataDay, index, site } from "../lib/site";
-import { countDays, includes, planRows, rangeOf, speedWeeks, WEEKS, type CompareMode, type DayMark, type PlanModelRow, type PlanRef } from "../lib/site/compute";
+import { countDays, includes, planRows, rangeOf, speedWeeks, tierRefs, WEEKS, type CompareMode, type DayMark, type PlanModelRow, type PlanRef } from "../lib/site/compute";
 import { addDays } from "../lib/site/dates";
 import { money, url, words, type Lang } from "../lib/site/text";
 import CompareChart from "./CompareChart.astro";
@@ -24,6 +24,16 @@ const plain = !drawn;
 const known = rows.some((row) => row.allowance);
 const top = money(ref.price * site.maxTimes);
 const name = ref.product.name;
+/** Switching tier keeps the view: from a whole plan page to a whole plan page. */
+const tiers = tierRefs(site, ref).map((other) => {
+  const price = money(other.price);
+  return {
+    label: other.plan.name,
+    price: other.plan.name.includes(price) ? "" : price,
+    href: url(lang, `plans/${other.key}/${whole ? "whole/" : ""}`),
+    on: other.key === ref.key,
+  };
+});
 
 const label = (row: PlanModelRow) => {
   if (row.ratio !== undefined) return "";
@@ -48,7 +58,7 @@ const card = rows.map((row) => {
 }).filter((item) => item.count.tried > 0);
 ---
 
-<Layout lang={lang} path={whole ? `${home}whole/` : home} nav="plans" heading={ref.product.name}
+<Layout lang={lang} path={whole ? `${home}whole/` : home} nav="plans" heading={ref.product.name} tiers={tiers}
   title={t(`${ref.name}, ${money(ref.price)} a month. AI Plans`, `${ref.name}，每月 ${money(ref.price)} AI Plans`)}
   description={t(`How much of each model ${ref.name} gives in a month, next to other plans.`, `${ref.name} 每个模型一个月给多少用量，和别家比一比。`)}>
   <Fragment slot="who">{!ref.product.maker && <span class="pt">{t("Third party", "第三方")}</span>}<span>{t(`${ref.plan.name}, ${money(ref.price)} a month`, `${ref.plan.name}，每月 ${money(ref.price)}`)}</span></Fragment>

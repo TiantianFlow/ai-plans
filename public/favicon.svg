@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- A punched card: three days of holes above a timeline that is still running. Shapes sit on even units, so 16px stays sharp. -->
+  <path fill="#ffc3a6" d="M8 0h22a2 2 0 0 1 2 2v28a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V8z"/>
+  <path fill="#2230c9" d="M6 8h4v8H6zM14 8h4v8h-4zM22 8h4v8h-4zM6 20h16l6 4-6 4H6z"/>
+</svg>

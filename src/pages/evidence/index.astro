@@ -8,6 +8,7 @@ import {
   ALLOWANCE_NOT_RECORDED,
   buildPlanQuotaViews,
 } from "../../lib/quota";
+import Icons from "../../components/Icons.astro";
 import "../../styles/global.css";
 
 const catalog = loadSiteCatalog();
@@ -53,6 +54,7 @@ const planQuotas = buildPlanQuotaViews(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AI Plans evidence</title>
+    <Icons />
   </head>
   <body>
     <main>

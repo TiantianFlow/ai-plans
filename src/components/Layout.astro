@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import Icons from "./Icons.astro";
 import { dataDay, fixture, site } from "../lib/site";
 import { planRefs } from "../lib/site/compute";
 import { url, words, type Lang } from "../lib/site/text";
@@ -13,9 +14,11 @@ type Props = {
   nav: "models" | "plans" | "launches";
   heading: string;
   tab?: { model: string; on: "availability" | "value" | "launch" };
+  /** Links to the other tiers of the same product. */
+  tiers?: { label: string; price: string; href: string; on: boolean }[];
 };
 
-const { lang, title, description, path, nav, heading, tab } = Astro.props;
+const { lang, title, description, path, nav, heading, tab, tiers = [] } = Astro.props;
 const { t, date, zh } = words(lang);
 const other: Lang = zh ? "en" : "zh";
 const base = url("en");
@@ -44,6 +47,8 @@ const places = [
     <meta name="description" content={description} />
     <link rel="alternate" hreflang="en" href={url("en", path)} />
     <link rel="alternate" hreflang="zh-CN" href={url("zh", path)} />
+    <slot name="head" />
+    <Icons />
     <link rel="stylesheet" href={`${base}fonts/${zh ? "zh" : "latin"}.css`} />
   </head>
   <body class:list={{ zh }}>
@@ -65,6 +70,7 @@ const places = [
         <h1>{heading}</h1>
         <div class="ans"><p>{t(`Data updated ${date(dataDay)}`, `数据更新于${date(dataDay)}`)}</p><div class="who"><slot name="who" /></div></div>
         {tabs && <nav class="tabs" aria-label={heading}>{tabs.map((item) => <a href={item.href} aria-current={item.id === tab.on ? "page" : undefined}>{item.label}</a>)}</nav>}
+        {tiers.length > 1 && <nav class="tabs tiers" aria-label={t(`${heading} plans`, `${heading} 的档位`)}>{tiers.map((item) => <a href={item.href} aria-current={item.on ? "page" : undefined}>{item.label}{item.price && <small>{item.price}</small>}</a>)}</nav>}
       </div>
     </header>
     {fixture && <p class="fixture"><span class="in">{t("Test data. Not real plans.", "测试数据，不是真实套餐。")}</span></p>}
