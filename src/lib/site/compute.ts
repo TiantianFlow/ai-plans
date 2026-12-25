@@ -123,6 +123,8 @@ export type CompareMode = "range" | "whole";
 export type PlanModelRow = {
   model: TrackedModel;
   allowance?: Allowance;
+  /** Dollars of usage for each dollar of this plan's price. */
+  perDollar?: number;
   /** The plan the black line stands for. */
   against?: PlanRef;
   ratio?: number;
@@ -156,9 +158,9 @@ export function planRows(
   evidence: (model: TrackedModel) => ProductEvidence[],
 ): PlanModelRow[] {
   const range = rangeOf(ref.price, site.limits);
-  const others = planRefs(site).filter(
-    (other) => other.product.id !== ref.product.id && (mode === "whole" || (other.price >= range.from && other.price < range.to)),
-  );
+  // A far more expensive plan nearly always holds more, so a multiple of it says nothing about this one.
+  const near = (price: number) => (mode === "whole" ? price <= ref.price * site.maxTimes : price >= range.from && price < range.to);
+  const others = planRefs(site).filter((other) => other.product.id !== ref.product.id && near(other.price));
   const start = addDays(dataDay, -7 * WEEKS);
   return site.models
     .filter((model) => includes(ref, model.id))
@@ -186,6 +188,7 @@ export function planRows(
       return {
         model,
         allowance: own,
+        perDollar: worth(own, ref.price, "range"),
         against: best?.other,
         ratio: score !== undefined && best ? score / best.score : undefined,
         weeks,
@@ -196,7 +199,8 @@ export function planRows(
         firstWorked: evidence(model).find((item) => item.id === ref.product.id)?.firstWorked,
       };
     })
-    .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || (b.allowance?.usd ?? -1) - (a.allowance?.usd ?? -1));
+    // Dollars can't be compared between models, so rows with no ratio go by launch date, not by amount.
+    .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || (b.model.launched_on ?? "").localeCompare(a.model.launched_on ?? ""));
 }
 
 export function speedWeeks(site: SiteData, productId: string, modelId: string, dataDay: string): (SpeedReading | undefined)[] {

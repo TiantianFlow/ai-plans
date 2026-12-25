@@ -10,7 +10,7 @@ import {
   type SiteData,
 } from "./schema";
 
-export const EMPTY_SITE_DATA: SiteData = { limits: [], models: [], products: [], speed: [] };
+export const EMPTY_SITE_DATA: SiteData = { limits: [], maxTimes: 1, models: [], products: [], speed: [] };
 
 function read<T>(file: string, schema: z.ZodType<T>, issues: string[]): T | undefined {
   const name = path.relative(process.cwd(), file) || file;
@@ -100,7 +100,7 @@ export function loadSiteData(datasetPath: string, options: { fixture: boolean; i
   if (files.length === 0) issues.push(issue(path.relative(process.cwd(), productDir), "has no product files"));
   const products = files.flatMap((file) => read(path.join(productDir, file), siteProductSchema, issues) ?? []);
   if (issues.length > 0) throw new ValidationError(issues);
-  const data: SiteData = { limits: ranges!.limits_usd, models: models!, products, speed: speed! };
+  const data: SiteData = { limits: ranges!.limits_usd, maxTimes: ranges!.whole_plan_max_times, models: models!, products, speed: speed! };
   const problems = checkSiteData(data, options.indexProducts);
   if (problems.length > 0) throw new ValidationError(problems);
   return data;
