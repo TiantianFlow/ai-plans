@@ -123,6 +123,8 @@ export type CompareMode = "range" | "whole";
 export type PlanModelRow = {
   model: TrackedModel;
   allowance?: Allowance;
+  /** Dollars of usage for each dollar of this plan's price. */
+  perDollar?: number;
   /** The plan the black line stands for. */
   against?: PlanRef;
   ratio?: number;
@@ -186,6 +188,7 @@ export function planRows(
       return {
         model,
         allowance: own,
+        perDollar: worth(own, ref.price, "range"),
         against: best?.other,
         ratio: score !== undefined && best ? score / best.score : undefined,
         weeks,
@@ -196,7 +199,8 @@ export function planRows(
         firstWorked: evidence(model).find((item) => item.id === ref.product.id)?.firstWorked,
       };
     })
-    .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || (b.allowance?.usd ?? -1) - (a.allowance?.usd ?? -1));
+    // Dollars can't be compared between models, so rows with no ratio go by launch date, not by amount.
+    .sort((a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || (b.model.launched_on ?? "").localeCompare(a.model.launched_on ?? ""));
 }
 
 export function speedWeeks(site: SiteData, productId: string, modelId: string, dataDay: string): (SpeedReading | undefined)[] {

@@ -76,6 +76,17 @@ describe("plan comparison", () => {
     expect(row.ratio).toBeUndefined();
     expect(row.silent.map((item) => item.name)).toEqual(["Z S"]);
   });
+  it("gives dollars of usage per dollar when there is nothing to compare", () => {
+    const [row] = planRows(data([product("x", [pool])]), go, "range", DAY, none);
+    expect(row).toMatchObject({ ratio: undefined, perDollar: 12 });
+    const quiet = data([product("z", [silent])]);
+    expect(planRows(quiet, planRefs(quiet)[0], "range", DAY, none)[0].perDollar).toBeUndefined();
+  });
+  it("orders models it can't compare by launch date, not by amount", () => {
+    const models = [model("m", { launched_on: "2026-01-01" }), model("top", { launched_on: "2026-02-01" })];
+    const alone = data([product("x", [pool])], models);
+    expect(planRows(alone, planRefs(alone)[1], "range", DAY, none).map((row) => [row.model.id, row.allowance?.usd])).toEqual([["top", 20], ["m", 180]]);
+  });
   it("works out a change when a new snapshot is added", () => {
     const moved = data([product("x", [pool]), product("y", [fixed(60)])]);
     moved.products[0].snapshots = [{ ...pool, first_seen: "2026-02-10", checked_on: "2026-02-20" }, { ...pool, plans: pool.plans.map((plan) => ({ ...plan, pool_usd: 30 })) }];
